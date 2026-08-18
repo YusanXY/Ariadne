@@ -1,0 +1,251 @@
+{
+  "interpretation": "The static specialization removes the scheduler's per-step DP all-gather, its GPU-to-host metadata copy/synchronization and tensor item path. The model Graph remains a matched 3041-node replay; boundary partials are excluded.",
+  "key_delta": {
+    "allgather": {
+      "gpu_time_ns": {
+        "delta_static_minus_native": -50552795,
+        "native": 50552795,
+        "reduction_fraction": 1.0,
+        "static": 0
+      },
+      "kernel_instances": {
+        "delta_static_minus_native": -808,
+        "native": 808,
+        "reduction_fraction": 1.0,
+        "static": 0
+      }
+    },
+    "complete_replay_kernel_time": {
+      "mean_ns": {
+        "delta_static_minus_native": 57917.1950000003,
+        "native": 20560868.74125,
+        "reduction_fraction": -0.0028168651689218075,
+        "static": 20618785.93625
+      },
+      "total_ns": {
+        "delta_static_minus_native": 46333756,
+        "native": 16448694993,
+        "reduction_fraction": -0.002816865168921793,
+        "static": 16495028749
+      }
+    },
+    "runtime_api": {
+      "cudaEventQuery": {
+        "calls": {
+          "delta_static_minus_native": -2424,
+          "native": 2424,
+          "reduction_fraction": 1.0,
+          "static": 0
+        },
+        "total_time_ns": {
+          "delta_static_minus_native": -6349827,
+          "native": 6349827,
+          "reduction_fraction": 1.0,
+          "static": 0
+        }
+      },
+      "cudaGraphLaunch": {
+        "calls": {
+          "delta_static_minus_native": -1,
+          "native": 802,
+          "reduction_fraction": 0.0012468827930174563,
+          "static": 801
+        },
+        "total_time_ns": {
+          "delta_static_minus_native": 3997335,
+          "native": 1040238261,
+          "reduction_fraction": -0.0038427109921502878,
+          "static": 1044235596
+        }
+      },
+      "cudaMemcpyAsync": {
+        "calls": {
+          "delta_static_minus_native": -7280,
+          "native": 15296,
+          "reduction_fraction": 0.47594142259414224,
+          "static": 8016
+        },
+        "total_time_ns": {
+          "delta_static_minus_native": -24584537,
+          "native": 14098222518,
+          "reduction_fraction": 0.0017438040127832801,
+          "static": 14073637981
+        }
+      },
+      "cudaStreamSynchronize": {
+        "calls": {
+          "delta_static_minus_native": -7272,
+          "native": 8072,
+          "reduction_fraction": 0.9008919722497523,
+          "static": 800
+        },
+        "total_time_ns": {
+          "delta_static_minus_native": -77710313,
+          "native": 83237877,
+          "reduction_fraction": 0.9335931645637718,
+          "static": 5527564
+        }
+      }
+    }
+  },
+  "native": {
+    "allgather": {
+      "gpu_time_ns": 50552795,
+      "kernel_instances": 808
+    },
+    "graph": {
+      "boundary_partial_graph_nodes": {
+        "0": [
+          131
+        ],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [],
+        "7": []
+      },
+      "canonical_graph_nodes_per_replay": 3041,
+      "complete_graph_replays_per_device": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 100,
+        "6": 100,
+        "7": 100
+      },
+      "complete_replay_kernel_time_ns_mean_per_device_replay": 20560868.74125,
+      "complete_replay_kernel_time_ns_sum": 16448694993,
+      "raw_cuda_graph_launch_api_counts_by_scheduler": [
+        101,
+        100,
+        100,
+        100,
+        101,
+        100,
+        100,
+        100
+      ]
+    },
+    "memcpy_activity": {
+      "Device-to-Device": {
+        "bytes": 5024496,
+        "copies": 4818,
+        "gpu_time_ns": 4995615
+      },
+      "Device-to-Host": {
+        "bytes": 383584,
+        "copies": 6456,
+        "gpu_time_ns": 18972193
+      },
+      "Host-to-Device": {
+        "bytes": 106536,
+        "copies": 4022,
+        "gpu_time_ns": 6010504
+      }
+    },
+    "runtime_api": {
+      "cudaEventQuery": {
+        "calls": 2424,
+        "total_time_ns": 6349827
+      },
+      "cudaGraphLaunch": {
+        "calls": 802,
+        "total_time_ns": 1040238261
+      },
+      "cudaMemcpyAsync": {
+        "calls": 15296,
+        "total_time_ns": 14098222518
+      },
+      "cudaStreamSynchronize": {
+        "calls": 8072,
+        "total_time_ns": 83237877
+      }
+    }
+  },
+  "native_prefix": "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_native_req128_graph16_formal_nsys_20260817_01/req128_100k_1k_cap128_native_m16_graph16_deepep_ll",
+  "scope": "matched 100 complete Graph replays/GPU; Req128 DP8 local-M16",
+  "static": {
+    "allgather": {
+      "gpu_time_ns": 0,
+      "kernel_instances": 0
+    },
+    "graph": {
+      "boundary_partial_graph_nodes": {
+        "0": [],
+        "1": [],
+        "2": [
+          131
+        ],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [],
+        "7": []
+      },
+      "canonical_graph_nodes_per_replay": 3041,
+      "complete_graph_replays_per_device": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 100,
+        "6": 100,
+        "7": 100
+      },
+      "complete_replay_kernel_time_ns_mean_per_device_replay": 20618785.93625,
+      "complete_replay_kernel_time_ns_sum": 16495028749,
+      "raw_cuda_graph_launch_api_counts_by_scheduler": [
+        100,
+        100,
+        101,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "memcpy_activity": {
+      "Device-to-Device": {
+        "bytes": 5018360,
+        "copies": 4813,
+        "gpu_time_ns": 5047336
+      },
+      "Device-to-Host": {
+        "bytes": 102400,
+        "copies": 800,
+        "gpu_time_ns": 2443259
+      },
+      "Host-to-Device": {
+        "bytes": 16020,
+        "copies": 2403,
+        "gpu_time_ns": 3828759
+      }
+    },
+    "runtime_api": {
+      "cudaEventQuery": {
+        "calls": 0,
+        "total_time_ns": 0
+      },
+      "cudaGraphLaunch": {
+        "calls": 801,
+        "total_time_ns": 1044235596
+      },
+      "cudaMemcpyAsync": {
+        "calls": 8016,
+        "total_time_ns": 14073637981
+      },
+      "cudaStreamSynchronize": {
+        "calls": 800,
+        "total_time_ns": 5527564
+      }
+    }
+  },
+  "static_prefix": "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_static_m16_req128_graph16_formal_nsys_20260817_01/req128_100k_1k_cap128_static_only_m16_graph16_deepep_ll_100step",
+  "status": "PASS"
+}

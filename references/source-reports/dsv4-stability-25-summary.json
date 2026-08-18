@@ -1,0 +1,292 @@
+{
+  "cases": {
+    "req128": {
+      "batch_size": 128,
+      "huge": {
+        "blocks": {
+          "A13": {
+            "count": 13,
+            "cv_percent": 2.2489289483752852,
+            "max": 5907.2,
+            "mean": 5498.707692307692,
+            "median": 5460.8,
+            "min": 5447.5,
+            "p10": 5451.56,
+            "p5": 5449.6,
+            "p90": 5497.82,
+            "p95": 5663.299999999999,
+            "stdev": 123.66202907884627
+          },
+          "B12": {
+            "count": 12,
+            "cv_percent": 0.280644649000673,
+            "max": 5482.0,
+            "mean": 5449.5,
+            "median": 5448.9,
+            "min": 5423.3,
+            "p10": 5435.460000000001,
+            "p5": 5429.79,
+            "p90": 5466.52,
+            "p95": 5474.135,
+            "stdev": 15.293730147291674
+          }
+        },
+        "count": 25,
+        "cv_percent": 1.6722701369733375,
+        "incremental_tokens_per_second_at_median": 96114.98130087263,
+        "max": 5907.2,
+        "mean": 5475.088000000001,
+        "median": 5454.799999999999,
+        "min": 5423.3,
+        "p10": 5439.26,
+        "p5": 5435.82,
+        "p90": 5484.58,
+        "p95": 5497.82,
+        "stdev": 91.55826159701077
+      },
+      "native": {
+        "blocks": {
+          "A13": {
+            "count": 13,
+            "cv_percent": 0.17699776370762021,
+            "max": 8334.4,
+            "mean": 8294.43846153846,
+            "median": 8292.400000000001,
+            "min": 8277.4,
+            "p10": 8282.32,
+            "p5": 8280.16,
+            "p90": 8306.02,
+            "p95": 8317.900000000001,
+            "stdev": 14.680970589027813
+          },
+          "B12": {
+            "count": 12,
+            "cv_percent": 0.2029919228940207,
+            "max": 8341.8,
+            "mean": 8318.958333333334,
+            "median": 8319.349999999999,
+            "min": 8288.7,
+            "p10": 8298.75,
+            "p5": 8293.815,
+            "p90": 8339.42,
+            "p95": 8340.59,
+            "stdev": 16.886813485585712
+          }
+        },
+        "count": 25,
+        "cv_percent": 0.23920872939836466,
+        "incremental_tokens_per_second_at_median": 63148.2083709726,
+        "max": 8341.8,
+        "mean": 8306.208,
+        "median": 8302.5,
+        "min": 8277.4,
+        "p10": 8283.92,
+        "p5": 8282.32,
+        "p90": 8336.439999999999,
+        "p95": 8339.24,
+        "stdev": 19.86917461798532
+      },
+      "output_token_vector": {
+        "cumulative_absolute_error": 966917,
+        "cumulative_signed_error_huge_minus_native": -298299,
+        "exact_vector_sample_rate": 0.0,
+        "exact_vector_samples": 0,
+        "flattened_cosine_similarity": 0.9901044463736981,
+        "mean_absolute_error": 302.1615625,
+        "note": "Token IDs are categorical; exact-match metrics are authoritative. L1/RMSE/cosine are reported to satisfy numeric vector comparison.",
+        "paired_samples": 25,
+        "per_sample_cosine_similarity": {
+          "count": 25,
+          "cv_percent": 4.595439619046896,
+          "max": 0.9999973680200542,
+          "mean": 0.9827575305727168,
+          "median": 0.9977355665073693,
+          "min": 0.7765568889349123,
+          "p10": 0.9596332718868024,
+          "p5": 0.9510572850463925,
+          "p90": 0.9998718648158845,
+          "p95": 0.9999469072686478,
+          "stdev": 0.04516202891910554
+        },
+        "root_mean_squared_error": 3561.3962352829403,
+        "token_element_match_rate": 0.8934375,
+        "token_mismatch_count": 341,
+        "total_token_elements": 3200
+      },
+      "speedup": {
+        "block_median_ratios": {
+          "A13": 1.5185320832112512,
+          "B12": 1.5267943988694965
+        },
+        "bootstrap_95pct_ci_for_median_ratio": [
+          1.5192793584532571,
+          1.5248844715029708
+        ],
+        "paired_ordinal_distribution": {
+          "count": 25,
+          "cv_percent": 1.5892793353534638,
+          "max": 1.5333909303137807,
+          "mean": 1.5174738717605785,
+          "median": 1.5209412623130243,
+          "min": 1.4054882177681474,
+          "p10": 1.512099342267419,
+          "p5": 1.5100433367899533,
+          "p90": 1.5314424112361245,
+          "p95": 1.5316264656515608,
+          "stdev": 0.024116898663278995
+        },
+        "paired_wins": 25,
+        "ratio_of_25_sample_medians": 1.5220539708146956,
+        "ratio_of_means": 1.5170912321409262
+      }
+    },
+    "req16": {
+      "batch_size": 16,
+      "huge": {
+        "blocks": {
+          "A13": {
+            "count": 13,
+            "cv_percent": 0.26929421340275506,
+            "max": 683.2,
+            "mean": 679.7307692307693,
+            "median": 679.4,
+            "min": 677.3000000000001,
+            "p10": 677.56,
+            "p5": 677.36,
+            "p90": 682.32,
+            "p95": 682.84,
+            "stdev": 1.8304756282564962
+          },
+          "B12": {
+            "count": 12,
+            "cv_percent": 0.48437947762062045,
+            "max": 687.3000000000001,
+            "mean": 679.8583333333333,
+            "median": 679.35,
+            "min": 674.9000000000001,
+            "p10": 675.75,
+            "p5": 675.175,
+            "p90": 683.3299999999999,
+            "p95": 685.21,
+            "stdev": 3.2930942435602564
+          }
+        },
+        "count": 25,
+        "cv_percent": 0.3793434558660428,
+        "incremental_tokens_per_second_at_median": 96461.58375036796,
+        "max": 687.3000000000001,
+        "mean": 679.7919999999999,
+        "median": 679.4,
+        "min": 674.9000000000001,
+        "p10": 677.34,
+        "p5": 675.78,
+        "p90": 682.96,
+        "p95": 683.4399999999999,
+        "stdev": 2.578746465500889
+      },
+      "native": {
+        "blocks": {
+          "A13": {
+            "count": 13,
+            "cv_percent": 0.24496702378598903,
+            "max": 1036.4,
+            "mean": 1029.2692307692307,
+            "median": 1028.8,
+            "min": 1025.8,
+            "p10": 1027.7,
+            "p5": 1026.94,
+            "p90": 1030.62,
+            "p95": 1032.98,
+            "stdev": 2.5213702013603276
+          },
+          "B12": {
+            "count": 12,
+            "cv_percent": 0.15715194532449892,
+            "max": 1029.9,
+            "mean": 1027.525,
+            "median": 1027.5500000000002,
+            "min": 1024.3,
+            "p10": 1025.74,
+            "p5": 1025.0700000000002,
+            "p90": 1029.54,
+            "p95": 1029.7350000000001,
+            "stdev": 1.6147755261955576
+          }
+        },
+        "count": 25,
+        "cv_percent": 0.22097837291354386,
+        "incremental_tokens_per_second_at_median": 63757.17482245354,
+        "max": 1036.4,
+        "mean": 1028.432,
+        "median": 1027.9,
+        "min": 1024.3,
+        "p10": 1025.9199999999998,
+        "p5": 1025.72,
+        "p90": 1030.1399999999999,
+        "p95": 1030.6200000000001,
+        "stdev": 2.2726123001222174
+      },
+      "output_token_vector": {
+        "cumulative_absolute_error": 129516,
+        "cumulative_signed_error_huge_minus_native": -58246,
+        "exact_vector_sample_rate": 0.2,
+        "exact_vector_samples": 5,
+        "flattened_cosine_similarity": 0.9887308903515981,
+        "mean_absolute_error": 323.79,
+        "note": "Token IDs are categorical; exact-match metrics are authoritative. L1/RMSE/cosine are reported to satisfy numeric vector comparison.",
+        "paired_samples": 25,
+        "per_sample_cosine_similarity": {
+          "count": 25,
+          "cv_percent": 6.194859556389652,
+          "max": 1.0,
+          "mean": 0.9769096823182731,
+          "median": 0.9999978302573251,
+          "min": 0.7891054331423671,
+          "p10": 0.9232306540355166,
+          "p5": 0.8103947676630603,
+          "p90": 1.0,
+          "p95": 1.0,
+          "stdev": 0.06051818281238933
+        },
+        "root_mean_squared_error": 4113.15903169328,
+        "token_element_match_rate": 0.9,
+        "token_mismatch_count": 40,
+        "total_token_elements": 400
+      },
+      "speedup": {
+        "block_median_ratios": {
+          "A13": 1.514277303503091,
+          "B12": 1.5125487598439686
+        },
+        "bootstrap_95pct_ci_for_median_ratio": [
+          1.5116997792494478,
+          1.51516043567854
+        ],
+        "paired_ordinal_distribution": {
+          "count": 25,
+          "cv_percent": 0.43717952087367107,
+          "max": 1.5214327657075748,
+          "mean": 1.5128835844724322,
+          "median": 1.5145087641773458,
+          "min": 1.492361414229594,
+          "p10": 1.503614549373061,
+          "p5": 1.5028266336532012,
+          "p90": 1.5199057822947344,
+          "p95": 1.5203294210928808,
+          "stdev": 0.006614017205973
+        },
+        "paired_wins": 25,
+        "ratio_of_25_sample_medians": 1.5129526052399178,
+        "ratio_of_means": 1.5128627580201004
+      }
+    }
+  },
+  "run_dir": "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/b300_stability_25_final_20260810_01",
+  "semantics": {
+    "cached_tokens_per_request": 16384,
+    "input_len_per_request": 20480,
+    "new_tokens_per_request": 4096,
+    "output_len_per_request": 1,
+    "samples_per_backend_per_case": 25
+  }
+}

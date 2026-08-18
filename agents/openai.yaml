@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ariadne"
+  short_description: "Rapid evidence-driven GPU inference optimization"
+  default_prompt: "Use $ariadne to structure and run an end-to-end inference optimization search."

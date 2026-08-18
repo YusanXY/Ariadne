@@ -1,0 +1,543 @@
+schema_version: 1
+catalog_kind: static_e2e_optimization_experience
+updated: '2026-08-18'
+purpose: >-
+  Index reusable positive and negative optimization evidence. This file is not
+  the live search graph and must not be used to store current candidate state.
+policy_note: >-
+  Run counts, thresholds, grades, candidate ordering, and profiler coverage in
+  this catalog describe historical projects only; they are not Skill defaults.
+
+evidence_grades:
+  A: matched endpoint repetitions, correctness, matched profiler, raw artifacts, and hashes
+  B: strong endpoint or profiler evidence with at least one attribution limitation
+  C: microbenchmark, isolated NCU, design analysis, or unverified search hypothesis
+  D: invalid correctness, incomplete capture, mismatched semantics, fallback, deadlock, or OOM
+
+workloads:
+  glm52_decode_req128_m16_graph16:
+    model: GLM-5.2-FP8
+    hardware: 8x B300 SM103
+    execution: standalone PD-disaggregated decode compute with deterministic fake P-to-D transport
+    parallelism: TP8 DP8 EP8 attention-DP
+    communication: DeepEP low_latency
+    requests: 128
+    input_tokens_per_request: 100000
+    output_tokens_per_request: 1000
+    local_batch_per_rank: 16
+    cuda_graph_buckets: [1, 2, 4, 8, 12, 16]
+    exact_route: [16, 16, 16, 16, 16, 16, 16, 16]
+    decode_numerator_tokens: 127872
+  dsv4_flash_eager_prefill:
+    model: DeepSeek-V4-Flash
+    hardware: 4x B300 SM103
+    execution: eager prefill
+    parallelism: TP4 EP4 DP1
+    cases: [req16, req128]
+    cached_tokens_per_request: 16384
+    new_tokens_per_request: 4096
+    cuda_graph: false
+  dsv4_flash_attention_dp4:
+    model: DeepSeek-V4-Flash
+    hardware: 4x B300 SM103
+    execution: eager prefill
+    parallelism: TP4 EP4 DP4 attention-TP1
+    cases: [req16, req128]
+    cached_tokens_per_request: 16384
+    new_tokens_per_request: 4096
+    cuda_graph: false
+  dsv4_flash_historical_graph_req16:
+    model: DeepSeek-V4-Flash
+    hardware: 4x B300 SM103
+    execution: historical CUDA Graph prefill branch
+    parallelism: TP4 EP4 DP1
+    requests: 16
+    cached_tokens_per_request: 16384
+    new_tokens_per_request: 4096
+    cuda_graph: true
+    comparability: not a single-switch comparison with the later Eager best
+  dsv4_pro_decode_req64_graph:
+    model: DeepSeek-V4-Pro
+    hardware: 8x B300 SM103
+    execution: PD-disaggregated decode
+    parallelism: TP8 EP8 DP8 attention-DP
+    requests: 64
+    input_tokens_per_request: 100000
+    output_tokens_per_request: 1000
+    local_batch_per_rank: 8
+    cuda_graph_max_batch: 544
+
+source_report_index: source-reports/index.md
+source_documents:
+  - path: source-reports/glm52-m16-optimization-progress.md
+    sha256: d5f21896f42ba6be248a3d2331142214c5ed619ae6ee1b047e9d05fe19a46c7b
+    size_bytes: 6887
+  - path: source-reports/glm52-native-m16-nsys-analysis.md
+    sha256: 682d41fd08629c2bc87e65289dddb5ae5b7521fbbc4889f5881eac28d0722bff
+    size_bytes: 11750
+  - path: source-reports/glm52-native-m16-nsys-repro.sql
+    sha256: 146d549e5dd1178fcbb4e26290903524e5856832b9a23c9f79f4521b40f656c4
+    size_bytes: 5493
+  - path: source-reports/glm52-native-vs-static-nsys.json
+    sha256: 5627bc12cd0cdde447380f2aed7325a28de81d6d344dbd760bfd2b62b0b4df88
+    size_bytes: 6485
+  - path: source-reports/glm52-static-vs-topk-nsys.json
+    sha256: 5436ccb618d313c188e402d8e14a9b5c6434c51ab73309daa9a30451c1084b1e
+    size_bytes: 31228
+  - path: source-reports/glm52-deepep-profile-analysis.md
+    sha256: 424f9a5081ff01572dfbb4634fa30a30048042d26e8a590c0edfe74e523b5090
+    size_bytes: 11244
+  - path: source-reports/glm52-deepep-profile-repro.sql
+    sha256: bb2f39a484c6b28df9d4f0b764d0c4577de6b9ae6fb895440d3d57c413ab9b3d
+    size_bytes: 1912
+  - path: source-reports/glm52-topk-internal-review.md
+    sha256: 5216a5440b0838165f65c512ad9dfd542f13114f04388c9844c1ab149a2f3451
+    size_bytes: 9760
+  - path: source-reports/dsv4-e2e-optimization-report.md
+    sha256: f4e9f077f480ef4fa418ac04f01bc776e06ed5dc8733666228e4d2a0e9728b44
+    size_bytes: 27558
+  - path: source-reports/dsv4-attention-dp4-progress.md
+    sha256: ef8242ab5ddfa7b044e609a4c3cd3c224834d08ef7cf7189d7070aba3a52c0bc
+    size_bytes: 17484
+  - path: source-reports/dsv4-evidence-manifest.md
+    sha256: 1c27f1f64735221636d03db3740383152f31bb463cc6ab1eb8d24439c0906bad
+    size_bytes: 1855
+  - path: source-reports/dsv4-reproduction-guide.md
+    sha256: acd3211cc471d4ea6ddd08e234bf50340df469d860934330bd80b10fec2b3bdc
+    size_bytes: 30060
+  - path: source-reports/dsv4-stability-25-report.md
+    sha256: e776a26f6283b734e30c4d5e48ab0025af84a254ab0de5febc45976ffb537a6f
+    size_bytes: 11442
+  - path: source-reports/dsv4-stability-25-summary.json
+    sha256: a3a10298c67cf2646c1751fc1d5fa65d9f79a2ca8aa0cfb7ea3420068f109354
+    size_bytes: 9223
+  - path: source-reports/dsv4-pro-decode-progress.md
+    sha256: acfeb9023354414868a9478e125c0d4bd99f9f0c880939ef86a3f3216491c4ad
+    size_bytes: 9343
+  - path: source-reports/boundary-expansion-ablation-cost-model.md
+    sha256: 7b381551c5de8f74aea218b798e9acbf0a606714e3c24d6245b12257ed4cc051
+    size_bytes: 19963
+  - path: source-reports/fusion-benefit-sol-mfu-theory.md
+    sha256: 97e9bb2b3c066d0ef0c09da5201db5898808d4ca7c2e99290179861926ad2d80
+    size_bytes: 36458
+  - path: source-reports/sglang-communication-control-example.md
+    sha256: 05d3753f3454bc5b2ccb604b092d1b959892cf0ec379469328c190d174d40373
+    size_bytes: 21286
+
+cases:
+  - id: glm52_exact_m16_static_control
+    status: accepted
+    stage: boundary_and_gpu_control_localization
+    workload_ref: glm52_decode_req128_m16_graph16
+    change: pre-materialize exact-M16 DP metadata and delete per-step host/control round trips
+    before: {version: native, median_tokens_per_second: 6575.51}
+    after: {version: static, median_tokens_per_second: 6760.81}
+    delta: {speedup: 1.02818, throughput_percent: 2.818}
+    profile_metrics:
+      metadata_allgather_calls: '808 -> 0'
+      d2h_copies: '6456 -> 800'
+      cuda_memcpy_async_calls: '15296 -> 8016'
+      stream_sync_calls: '8072 -> 800'
+      event_query_calls: '2424 -> 0'
+      graph_nodes_per_replay: '3041 -> 3041'
+      graph_kernel_sum_ms_per_rank_step: '20.560869 -> 20.618786 (+0.282%)'
+    evidence: {performance_grade: A, attribution_grade: A}
+    applicable_when:
+      - route, local batch, graph buckets, and scheduler metadata are invariant
+      - unsupported dynamic configurations fail closed
+    do_not_infer:
+      - model graph kernels became faster
+      - the same static contract applies to other batch sizes
+    source_reports:
+      - source-reports/glm52-m16-optimization-progress.md
+      - source-reports/glm52-native-vs-static-nsys.json
+    binary_artifact_refs: [glm52_native_m16_nsys, glm52_static_m16_nsys]
+
+  - id: glm52_fused_topk_mask_producer
+    status: retained_not_promoted
+    stage: boundary_fusion_then_internal_tuning
+    workload_ref: glm52_decode_req128_m16_graph16
+    change: fuse active-row mask into routed TopK producer
+    before: {version: static, median_tokens_per_second: 6760.81}
+    after: {version: static_plus_topk, median_tokens_per_second: 6751.41}
+    delta: {throughput_percent: -0.139}
+    profile_metrics:
+      graph_nodes: '3041 -> 2966'
+      independent_mask_launches: '60000 -> 0'
+      producer_plus_mask_ms_per_rank_step: '0.363046 -> 0.251312 (-30.8%)'
+      graph_kernel_sum_percent: -0.711
+      graph_active_union_percent: -0.360
+    evidence: {performance_grade: A, attribution_grade: A}
+    decision: keep structural evidence and source, disable on formal best path
+    do_not_infer:
+      - fewer graph nodes guarantee endpoint gain
+      - the full historical M4 gain came from this fusion
+    source_reports:
+      - source-reports/glm52-m16-optimization-progress.md
+      - source-reports/glm52-static-vs-topk-nsys.json
+    binary_artifact_refs: [glm52_static_m16_nsys, glm52_topk_m16_nsys]
+
+  - id: glm52_router_internal_v1_v2_v3
+    status: rejected
+    stage: fused_operator_internal_tuning
+    workload_ref: glm52_decode_req128_m16_graph16
+    variants:
+      - {name: BM1_W2, graph_micro_percent: -49.53, instructions: '13952 -> 24800'}
+      - {name: BM2_W2, graph_micro_percent: -44.88, instructions: '13952 -> 21040'}
+      - {name: tuple_reduce, graph_micro_percent: -1.18, reductions: '25 -> 9', shuffles: '163 -> 243', cubin_kib: '71 -> 81'}
+    evidence: {performance_grade: C, attribution_grade: B}
+    decision: reject before server launch; restore fused-TopK base exactly
+    lesson: source-level reduction count and lower registers do not predict small-M TopK latency
+    source_reports:
+      - source-reports/glm52-m16-optimization-progress.md
+      - source-reports/glm52-topk-internal-review.md
+
+  - id: glm52_deepep_grid128_resource_hypothesis
+    status: hypothesis_not_benchmarked
+    stage: communication_resource_partition_search
+    workload_ref: glm52_decode_req128_m16_graph16
+    profile_metrics:
+      deepep_active_ms_per_rank_step: '3.9-4.0'
+      deepep_exclusive_ms_per_rank_step: '2.87-2.97'
+      dispatch_overlap: almost all calls partially overlap GEMM
+      combine_overlap: zero measured overlap with GEMM or attention
+      gpu_sms: 148
+      grid_ctas: 128
+      max_coverage_percent: 86.49
+      dispatch_registers_per_block: 61440
+      combine_dynamic_shared_bytes: 204288
+    evidence: {performance_grade: C, attribution_grade: B}
+    decision: test D96 then D64 then D48; no candidate is accepted yet
+    do_not_infer:
+      - smaller DeepEP grid is faster
+      - active-union difference is causal critical-path time
+    source_reports:
+      - source-reports/glm52-deepep-profile-analysis.md
+
+  - id: dsv4_whole_layer_cumulative
+    status: accepted_composite
+    stage: full_e2e_search
+    workload_ref: dsv4_flash_eager_prefill
+    before:
+      req16_median_ttft_ms: 1029.3
+      req128_median_ttft_ms: 8325.1
+    after:
+      req16_median_ttft_ms: 680.6
+      req128_median_ttft_ms: 5450.5
+    delta:
+      req16_speedup: 1.512
+      req128_speedup: 1.527
+    evidence: {performance_grade: A, attribution_grade: B}
+    attribution: cumulative effect of structured executor, sharding, payload compression, direct GPU protocols, internal tuning, and workload-specific placement
+    do_not_infer:
+      - one kernel or one fusion caused the full speedup
+      - historical incomplete Native NSys explains the final ratio
+    source_reports:
+      - source-reports/dsv4-e2e-optimization-report.md
+      - source-reports/dsv4-stability-25-report.md
+
+  - id: dsv4_tp4_indexer_sharding
+    status: accepted
+    stage: eliminate_redundant_cross_rank_compute
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: v21, req16_ttft_ms: 867.4, req128_ttft_ms: 6975.0}
+    after: {version: v22, req16_ttft_ms: 791.6, req128_ttft_ms: 6327.4}
+    delta: {req16_latency_percent: -8.74, req128_latency_percent: -9.28}
+    evidence: {performance_grade: B, attribution_grade: B}
+    lesson: remove four-rank duplicate indexer work before tuning its internal instructions
+    source_reports: [source-reports/dsv4-e2e-optimization-report.md]
+    binary_artifact_refs: [dsv4_req128_v22_nsys]
+
+  - id: dsv4_fp8_output_communication
+    status: accepted
+    stage: communication_payload_compression
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: v6, req128_ttft_ms: 7292.3}
+    after: {version: v8, req128_ttft_ms: 7228.0}
+    delta: {req128_latency_percent: -0.882}
+    profile_metrics:
+      req128_sendrecv_sum_ms: '1946.295 -> 1540.088'
+      req128_gpu_span_ms: '-71.678'
+    evidence: {performance_grade: B, attribution_grade: B}
+    lesson: an extra pack boundary can win when exposed communication bytes fall enough
+    source_reports: [source-reports/dsv4-e2e-optimization-report.md]
+
+  - id: dsv4_topk_combined_only
+    status: accepted
+    stage: producer_consumer_materialization_removal
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: stable_topk, ncu_duration_ms: 2.313632, req16_ttft_ms: 957.7}
+    after: {version: combined_only_v4, ncu_duration_ms: 1.999104, req16_ttft_ms: 948.7}
+    delta:
+      kernel_latency_percent: -13.59
+      dram_write_percent: -61.50
+      endpoint_latency_percent: -0.94
+    profile_metrics:
+      instructions: '1.711B -> 1.678B'
+      sm_busy_percent: '61.52 -> 69.81'
+      nsys_topk_aggregate_ms: '180.692 -> 130.965'
+    evidence: {performance_grade: B, attribution_grade: B}
+    do_not_infer: [the whole model improved by 13.59 percent]
+    source_reports:
+      - source-reports/dsv4-e2e-optimization-report.md
+      - source-reports/fusion-benefit-sol-mfu-theory.md
+    binary_artifact_refs: [dsv4_topk_stable_ncu, dsv4_topk_combined_ncu]
+
+  - id: dsv4_peer_q_direct_consume
+    status: accepted
+    stage: cross_module_gpu_resident_dataflow
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: v29, req16_ttft_ms: 740.8, req128_ttft_ms: 5944.8}
+    after: {version: v30b, req16_ttft_ms: 706.2, req128_ttft_ms: 5673.8}
+    delta: {req16_latency_percent: -4.67, req128_latency_percent: -4.56}
+    evidence: {performance_grade: B, attribution_grade: B}
+    lesson: let Sparse FlashMLA read symmetric peer Q and remove explicit gather boundary
+    source_reports: [source-reports/dsv4-e2e-optimization-report.md]
+    binary_artifact_refs: [dsv4_v30b_peer_q_ncu, dsv4_req128_v30b_nsys]
+
+  - id: dsv4_c4_mqa_query_aggregation
+    status: accepted
+    stage: useful_mfu_work_elimination
+    workload_ref: dsv4_flash_eager_prefill
+    before: {ncu_duration_us: 723.168, compute_sol_percent: 86.08, memory_sol_percent: 50.87}
+    after: {ncu_duration_us: 455.616, compute_sol_percent: 61.13, memory_sol_percent: 65.64}
+    delta: {relative_useful_mfu_percent: 58.72}
+    evidence: {performance_grade: C, attribution_grade: B}
+    lesson: lower SOL can accompany much higher useful efficiency when duplicate or padded work is removed
+    source_reports: [source-reports/fusion-benefit-sol-mfu-theory.md]
+
+  - id: dsv4_sparse_prefetch64
+    status: accepted
+    stage: fused_operator_internal_tuning
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: v30b, ncu_duration_ms: 1.937568}
+    after: {version: v48c, ncu_duration_ms: 1.908800}
+    delta: {kernel_latency_percent: -1.48, nsys_sparse_sum_percent: -0.81}
+    profile_metrics:
+      l2_hit_percent: '86.21 -> 87.54'
+      registers_per_thread: 120
+      achieved_occupancy_percent: 13.23
+      no_eligible_percent: 72.70
+    evidence: {performance_grade: B, attribution_grade: B}
+    lesson: hide the first K-tile load in an existing wait, then verify the aggregate in global NSys
+    source_reports: [source-reports/dsv4-e2e-optimization-report.md]
+    binary_artifact_refs: [dsv4_v30b_peer_q_ncu, dsv4_v48c_prefetch_ncu]
+
+  - id: dsv4_v74_validity_producer_fusion
+    status: rejected
+    stage: fused_operator_internal_tuning
+    workload_ref: dsv4_flash_eager_prefill
+    before: {version: v48c, ncu_duration_ms: 1.9088}
+    after: {version: v74, ncu_duration_ms: 2.02}
+    delta: {latency_percent_approx: 5.8, instructions_percent: 13.5}
+    profile_metrics: {instructions: 645.078M, registers_per_thread: 124, achieved_occupancy_percent: 12.50}
+    evidence: {performance_grade: C, attribution_grade: B}
+    decision: reject after multiple internal attempts
+    lesson: validity and mask work polluted the TMA producer critical path
+    source_reports:
+      - source-reports/dsv4-e2e-optimization-report.md
+      - source-reports/fusion-benefit-sol-mfu-theory.md
+    binary_artifact_refs: [dsv4_v48c_prefetch_ncu, dsv4_v74_rejected_ncu]
+
+  - id: dsv4_scalar_mhc_projection_fusion
+    status: rejected
+    stage: fused_operator_internal_tuning
+    workload_ref: dsv4_flash_eager_prefill
+    before: {tensor_core_sequence_ms: 1.38}
+    after: {v1_ms: 5.786, v2_ms: 8.443, v1_registers_per_thread: 247, v1_occupancy_percent: 12.44}
+    delta: {relative_useful_mfu_remaining_percent: 23.85}
+    evidence: {performance_grade: C, attribution_grade: B}
+    lesson: high SOL is false busy when scalar FP32 replaces efficient Tensor Core work
+    source_reports:
+      - source-reports/dsv4-e2e-optimization-report.md
+      - source-reports/fusion-benefit-sol-mfu-theory.md
+
+  - id: dsv4_v77b_cooperative_mega_fusion
+    status: rejected_after_incubation
+    stage: boundary_fusion_then_internal_tuning
+    workload_ref: dsv4_flash_attention_dp4
+    before:
+      version: v76
+      req16_ttft_ms: 460.2
+      req128_ttft_ms: 3690.2
+      topk_plus_nvls_sum_ms: 2529.196
+    after:
+      version: v77b
+      req16_ttft_ms: 465.9
+      req128_ttft_ms: 3736.0
+      fused_stage_sum_ms: 2754.567
+    delta: {fused_stage_percent: 8.91, capture_span_percent: 1.62, removed_kernels: 272}
+    evidence: {performance_grade: B, attribution_grade: B}
+    decision: keep v76 as best; retain v77b-v77e evidence
+    lesson: one persistent partition serialized incompatible TopK and NVLS shapes
+    source_reports:
+      - source-reports/dsv4-attention-dp4-progress.md
+      - source-reports/boundary-expansion-ablation-cost-model.md
+
+  - id: dsv4_v77d_gpu_epoch_deadlock
+    status: invalid_forward_progress
+    stage: gpu_control_localization
+    workload_ref: dsv4_flash_attention_dp4
+    configuration:
+      consumer_grid: '592x256 cooperative'
+      consumer_residency: '148 SM x 4 CTA/SM, fully occupied'
+      producer_grid: '148x256'
+      producer_dynamic_shared_bytes: 208684
+    result: first prefix forward deadlocked
+    evidence: {performance_grade: D, attribution_grade: B}
+    decision: reject; GPU wait requires a proven residency/forward-progress contract
+    source_reports:
+      - source-reports/dsv4-attention-dp4-progress.md
+      - source-reports/boundary-expansion-ablation-cost-model.md
+
+  - id: dsv4pro_mxf4_mhc_unpromoted
+    status: promising_not_promoted
+    stage: boundary_and_fused_operator
+    workload_ref: dsv4_pro_decode_req64_graph
+    before: {version: native_fp8, median_tokens_per_second: 2958.86}
+    after: {version: mxf4_fused_mhc_local_control, median_tokens_per_second: 3076.21}
+    delta: {speedup: 1.0397, throughput_percent: 3.97}
+    component_observations:
+      mxf4_plus_mhc_percent: 3.87
+      local_control_increment_percent: 0.09
+    evidence: {performance_grade: B, attribution_grade: B, production_grade: D}
+    decision: do not promote until full token-vector correctness and pure steady-decode NSys pass
+    do_not_infer:
+      - the 0.09 percent local-control increment is proven
+      - repeated same-input N5 covers multiple datasets
+    source_reports: [source-reports/dsv4-pro-decode-progress.md]
+
+  - id: dsv4pro_device_scheduler_collective_graph_failure
+    status: invalid_runtime
+    stage: gpu_control_localization
+    workload_ref: dsv4_pro_decode_req64_graph
+    change: move 56-byte DP scheduler control all-gather to NCCL device group
+    eager_result: healthy generation
+    graph_result: unspecified launch failure on all 8 ranks about 63 seconds after all graph bucket captures
+    evidence: {performance_grade: D, attribution_grade: C}
+    decision: reject current implementation; do not disable Graph to claim success
+    lesson: device-side collectives must be validated against Graph replay, stream lifetime, and asynchronous error origin
+    source_reports: [source-reports/dsv4-pro-decode-progress.md]
+
+  - id: dsv4pro_invalid_mixed_profile_window
+    status: invalid_evidence
+    stage: profile_methodology
+    workload_ref: dsv4_pro_decode_req64_graph
+    observed_problem: benchmark launched a second profile pass containing prompt/prefill and reused a TVM FFI cache artifact from another worktree
+    invalid_claim: MegaMoE represented 46 percent of steady decode
+    required_fix: first-token barrier, isolated TVM_FFI_CACHE_DIR, exactly 63936 steady decode tokens, and complete 8-rank timelines
+    evidence: {performance_grade: D, attribution_grade: B}
+    source_reports: [source-reports/dsv4-pro-decode-progress.md]
+
+binary_artifacts:
+  - id: glm52_native_m16_nsys
+    type: nsys-rep
+    path: 'D:/work/temp_nsys_reports/glm52_native_req128_m16_graph16_deepep_ll_20260817/baseline_nsys/req128_100k_1k_cap128_native_m16_graph16_deepep_ll.nsys-rep'
+    sha256: 38297ec9f0b693689a88a03b74ab6e1a0d596573b68258d1a338190f93ed1010
+    workload_ref: glm52_decode_req128_m16_graph16
+    key_metrics: '8 ranks x 100 complete replay; 3041 nodes/replay'
+  - id: glm52_static_m16_nsys
+    type: nsys-rep
+    path: 'D:/work/temp_nsys_reports/glm52_native_req128_m16_graph16_deepep_ll_20260817/static_only_nsys/req128_100k_1k_cap128_static_only_m16_graph16_deepep_ll_100step.nsys-rep'
+    sha256: f9ab7d1fc2e9f0ece1f40a0ad8e011cca9d53a782f7d83ac93c75474af6a226a
+    workload_ref: glm52_decode_req128_m16_graph16
+    key_metrics: '8 ranks x 100 complete replay; AllGather removed; 3041 nodes/replay'
+  - id: glm52_topk_m16_nsys
+    type: nsys-rep
+    path: 'D:/work/temp_nsys_reports/glm52_native_req128_m16_graph16_deepep_ll_20260817/topk_on_static_nsys/req128_100k_1k_cap128_topk_on_static_m16_graph16_deepep_ll_100step.nsys-rep'
+    sha256: b72d13cae2e14fa0ccc79a9949672c3d3246437256218f98f6780a8cf6b3eac9
+    workload_ref: glm52_decode_req128_m16_graph16
+    key_metrics: '8 ranks x 100 complete replay; 2966 nodes/replay; mask kernel removed'
+  - id: dsv4_topk_stable_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/topk_stable_full.ncu-rep
+    sha256: 0714cb39c9456c8c022db6ea355e7038c439457c13f0c2fae34349d8cd17a0c8
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: '2.313632 ms; DRAM-write before reference'
+  - id: dsv4_topk_combined_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/topk_combined_only_v4_full.ncu-rep
+    sha256: 6e71bfb88580f2cf03d1c6c17ed0923690651f8a6d582735687a06c88f17cd65
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: '1.999104 ms; DRAM write -61.50 percent vs stable'
+  - id: dsv4_v30b_peer_q_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/v30b_peer_q_full.ncu-rep
+    sha256: 5eae02b42ad1b96f7dc49ce0444e183b391f9f8f55ccc0c74622a962ae448126
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'peer-Q reference, 1.937568 ms in matched NCU comparison'
+  - id: dsv4_v48c_prefetch_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/v48c_peer_q_prefetch64_full.ncu-rep
+    sha256: 541035d5cf7a961994ee217baf54f0805c8f36eb2aac0daba165d0da8fa4cd1f
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: '1.908800 ms; L2 hit 87.54 percent; 120 registers/thread'
+  - id: dsv4_v72_rejected_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/v72_validwarp_prefetch_rejected_full.ncu-rep
+    sha256: 149e9e64575e7856775b3230ecade931b98773a801eaf3db19188817637e90cb
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: '1.97168 ms; instructions +6.5 percent; global loads +15.9 percent'
+  - id: dsv4_v74_rejected_ncu
+    type: ncu-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: ncu/v74_fused_valid_rejected_full.ncu-rep
+    sha256: e6f8a652829fa7ed742d8c38e11e5d955b648a0272576f261c072b3718b97e99
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'about 2.02 ms; 645.078M instructions; 124 registers/thread'
+  - id: dsv4_req128_v22_nsys
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/eager/req128_v22_tp4_indexer.nsys-rep
+    sha256: 1367da522bedeeb925c4ced1b0b48d722110ab548e744e84df7fb5a3eceb599b
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'TP4 Indexer sharding milestone'
+  - id: dsv4_req128_v30b_nsys
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/eager/req128_v30b_peer_q.nsys-rep
+    sha256: c60e9c36ad9b711c9e2bf2683cd19822e05a0e46541beb8b2ab2b0b23d45d994
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'direct symmetric peer-Q milestone'
+  - id: dsv4_req128_v70i_nsys
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/eager/req128_v70i_identity_control.nsys-rep
+    sha256: 6d805e51effa96cf0440f313631f776758e3e7fe022c54caec5d8346fb9ec71f
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'identity control for layer42 expert placement'
+  - id: dsv4_req128_v70j_nsys
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/eager/req128_v70j_layer42_swap5.nsys-rep
+    sha256: 19d87ef1f8f99acf76b6d698268b13175e06f3557130d8af5aa9b0814dc0ef60
+    workload_ref: dsv4_flash_eager_prefill
+    key_metrics: 'GPU envelope 5064.063 -> 5040.592 ms; barrier 1348.923 -> 1275.294 ms vs v70i'
+  - id: dsv4_req16_native_graph_historical
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/graph/req16_native_graph.nsys-rep
+    sha256: 35c7478f6beaa5809e832b5cea3cda6d088d8447a062695cf9115d2755648467
+    workload_ref: dsv4_flash_historical_graph_req16
+    evidence_grade: C
+    warning: historical Graph branch, not comparable by a single switch to later Eager best
+  - id: dsv4_req16_huge_graph_historical
+    type: nsys-rep
+    archive_root: '/mnt/b300-shared/home/gjy/sglang_huge/.runtime/archive_dsv4_huge_e2e_final_20260810'
+    path_in_archive: nsys/graph/req16_huge_graph_local16.nsys-rep
+    sha256: c3193f2f4a470bc62c9ed242041a49e54771f6a493735a2cecfcc07d9588be2e
+    workload_ref: dsv4_flash_historical_graph_req16
+    evidence_grade: C
+    warning: historical Graph branch, not comparable by a single switch to later Eager best
+
+global_warnings:
+  - All speedups are workload-specific and must be revalidated on a new model, shape, topology, or software stack.
+  - Kernel sums double-count overlap; use active union, envelope, rank-max, and endpoint together.
+  - NCU describes isolated kernel behavior and cannot prove serving speedup.
+  - Do not infer causality from historical cross-window milestone tables when a matched ablation is absent.
+  - Large profiler binaries are external; verify SHA before using them as evidence.

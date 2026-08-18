@@ -1,0 +1,118 @@
+schema_version: "1.0"
+project_id: "CHANGE_ME_PROJECT_ID"
+configuration_status: "USER_MUST_CONFIGURE"
+
+# This is a recording template, not a validation policy. Ask the user to fill,
+# approve, remove, or mark each placeholder not_applicable for this project.
+# Status labels are descriptive and do not control the search graph.
+framework:
+  name: "CHANGE_ME_FRAMEWORK"
+  repository: "CHANGE_ME_REPOSITORY_URL_OR_LOCAL_PATH"
+  revision: "CHANGE_ME_IMMUTABLE_COMMIT"
+  worktree: "CHANGE_ME_ABSOLUTE_WORKTREE"
+  structured_adapter:
+    entrypoint: "CHANGE_ME_MODEL_RUNNER_OR_WORKER_ENTRYPOINT"
+    backend_selector: "CHANGE_ME_EXPLICIT_BACKEND_FLAG"
+    baseline_backend: "CHANGE_ME_BASELINE_BACKEND"
+    candidate_backend: "CHANGE_ME_CANDIDATE_BACKEND_OR_NOT_APPLICABLE"
+    unsupported_mode_policy: "CHANGE_ME"
+
+model:
+  family: "CHANGE_ME_MODEL_FAMILY"
+  served_name: "CHANGE_ME_SERVED_MODEL_NAME"
+  weights_path: "CHANGE_ME_ABSOLUTE_WEIGHTS_PATH"
+  weights_revision_or_digest: "CHANGE_ME_REVISION_OR_SHA256"
+  tokenizer_path: "CHANGE_ME_ABSOLUTE_TOKENIZER_PATH"
+  quantization: "CHANGE_ME_QUANTIZATION"
+  dtype: "CHANGE_ME_DTYPE"
+  trust_remote_code: "CHANGE_ME_TRUE_OR_FALSE"
+
+hardware:
+  host_alias: "CHANGE_ME_HOST"
+  gpu_model: "CHANGE_ME_GPU_MODEL"
+  gpu_count: "CHANGE_ME"
+  topology_evidence: "CHANGE_ME_RESULTS_RELATIVE_PATH"
+  driver_version: "CHANGE_ME_DRIVER_VERSION"
+  cuda_version: "CHANGE_ME_CUDA_VERSION"
+
+deployment:
+  topology: "CHANGE_ME_STANDALONE_OR_PD_ROLE"
+  role: "CHANGE_ME_PREFILL_OR_DECODE_OR_COMBINED"
+  world_size: "CHANGE_ME"
+  tensor_parallel_size: "CHANGE_ME"
+  data_parallel_size: "CHANGE_ME"
+  expert_parallel_size: "CHANGE_ME"
+  pipeline_parallel_size: "CHANGE_ME"
+  attention_data_parallel: "CHANGE_ME_TRUE_OR_FALSE"
+  communication_backend: "CHANGE_ME_COMMUNICATION_BACKEND"
+  communication_mode: "CHANGE_ME_COMMUNICATION_MODE"
+  cuda_graph:
+    enabled: "CHANGE_ME_TRUE_OR_FALSE"
+    max_batch_size: "CHANGE_ME_OR_NOT_APPLICABLE"
+    capture_batch_sizes: []
+  launch:
+    executable: "CHANGE_ME_EXECUTABLE"
+    environment_file: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
+    arguments:
+      - "CHANGE_ME_FIRST_ARGUMENT"
+    exact_command_file: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
+
+workload:
+  mode: "CHANGE_ME_PREFILL_OR_DECODE_OR_MIXED"
+  dataset_or_generator: "CHANGE_ME_DATASET_OR_SCRIPT"
+  dataset_digest: "CHANGE_ME_SHA256"
+  request_count: "CHANGE_ME"
+  concurrency: "CHANGE_ME"
+  input_tokens_per_request: "CHANGE_ME"
+  new_tokens_per_request: "CHANGE_ME"
+  cached_tokens_per_request: "CHANGE_ME"
+  batch_semantics: "CHANGE_ME_GLOBAL_AND_PER_RANK_BATCH_SEMANTICS"
+  seed: "CHANGE_ME"
+  sampling:
+    temperature: "CHANGE_ME"
+    top_p: "CHANGE_ME"
+    top_k: "CHANGE_ME"
+
+correctness_contract:
+  configuration_status: "USER_MUST_CONFIGURE"
+  oracle: "CHANGE_ME_REFERENCE_OR_ORACLE"
+  inputs_or_dataset: "CHANGE_ME_INPUT_IDENTITY"
+  outputs_to_compare: []
+  repetition_policy: "CHANGE_ME"
+  thresholds: {}
+  stateful_side_effect_checks: []
+  invalid_run_policy: "CHANGE_ME"
+
+performance_contract:
+  configuration_status: "USER_MUST_CONFIGURE"
+  primary_metric: "CHANGE_ME_METRIC_AND_UNITS"
+  direction: "CHANGE_ME_INCREASE_OR_DECREASE"
+  timing_numerator: "CHANGE_ME"
+  timing_start: "CHANGE_ME"
+  timing_end: "CHANGE_ME"
+  warmup_policy: "CHANGE_ME"
+  repetition_policy: "CHANGE_ME"
+  comparison_order_or_pairing: "CHANGE_ME"
+  statistics: []
+  invalid_run_policy: "CHANGE_ME"
+  promotion_rule: "CHANGE_ME"
+  machine_health_checks: []
+
+profiling_contract:
+  configuration_status: "USER_MUST_CONFIGURE"
+  trigger: "CHANGE_ME_WHEN_PROFILING_IS_USEFUL"
+  tools: []
+  capture_scope: "CHANGE_ME_OR_NOT_APPLICABLE"
+  evidence_to_retain: []
+
+artifacts:
+  optimization_workspace: "CHANGE_ME_ABSOLUTE_OPTIMIZATION_WORKSPACE"
+  large_profiler_store: "CHANGE_ME_ABSOLUTE_OR_IMMUTABLE_URI"
+  local_report_export: "CHANGE_ME_ABSOLUTE_OR_DISABLED"
+  hash_algorithm: "sha256"
+  retain_rejected_versions: "CHANGE_ME_TRUE_OR_FALSE"
+  publication:
+    repository: "CHANGE_ME_REPOSITORY_OR_DISABLED"
+    branch_policy: "CHANGE_ME_REMOTE_BRANCH_POLICY"
+    upload_authorized: false
+  credentials_policy: "Do not write credentials, private keys, proxy secrets, or bearer tokens into artifacts."

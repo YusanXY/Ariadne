@@ -1,0 +1,998 @@
+{
+  "critical_path_proxies": {
+    "active_union_ms_per_rank_step": {
+      "change_fraction": -0.0036015647530707184,
+      "delta_ms": -0.06373187124999902,
+      "static_only": 17.69560611,
+      "topk_on_static": 17.63187423875
+    },
+    "summed_kernel_ms_per_rank_step": {
+      "change_fraction": -0.007111227027737477,
+      "delta_ms": -0.14724433749999832,
+      "static_only": 20.70589743875,
+      "topk_on_static": 20.558653101250002
+    }
+  },
+  "direct_topk_boundary": {
+    "change_fraction": -0.3077670050029512,
+    "delta_ms": -0.11173357125000005,
+    "launches_per_rank_step": {
+      "static_only": 150,
+      "topk_on_static": 75
+    },
+    "static_producer_plus_mask_ms": 0.36304597125000004,
+    "topk_fused_producer_ms": 0.2513124
+  },
+  "formal_n5": {
+    "change_fraction": -0.0013903659472755958,
+    "note": "cold-start N5 is the formal endpoint metric; profiler throughput is excluded",
+    "static_only_median_tok_s": 6760.81,
+    "topk_on_static_median_tok_s": 6751.41
+  },
+  "graph": {
+    "node_reduction_fraction": 0.024662939822426844,
+    "nodes_removed_per_replay": 75,
+    "static_observed_launches": {
+      "0": 100,
+      "1": 100,
+      "2": 101,
+      "3": 100,
+      "4": 100,
+      "5": 100,
+      "6": 100,
+      "7": 100
+    },
+    "static_only": {
+      "boundary_partials": {
+        "0": [],
+        "1": [],
+        "2": [
+          131
+        ],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [],
+        "7": []
+      },
+      "canonical_nodes": 3041,
+      "complete_per_device": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 100,
+        "6": 100,
+        "7": 100
+      }
+    },
+    "topk_observed_launches": {
+      "0": 101,
+      "1": 100,
+      "2": 100,
+      "3": 100,
+      "4": 101,
+      "5": 100,
+      "6": 101,
+      "7": 100
+    },
+    "topk_on_static": {
+      "boundary_partials": {
+        "0": [
+          82
+        ],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [
+          130
+        ],
+        "5": [],
+        "6": [
+          130
+        ],
+        "7": []
+      },
+      "canonical_nodes": 2966,
+      "complete_per_device": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 100,
+        "6": 100,
+        "7": 100
+      }
+    }
+  },
+  "interpretation": [
+    "The intended fusion is structurally proven: 75 mask launches and 75 graph nodes per rank replay are removed while the 75 producer launches remain.",
+    "Producer work increases slightly, but producer+mask summed time falls substantially; this is the direct fusion effect.",
+    "Summed kernel and active-union proxies improve, but overlap hides part of the summed saving.",
+    "Dispatch/combine/GEMM and quantization durations change without launch-count changes; treat these as downstream scheduling/resource-interference observations, not independent fused kernels.",
+    "Formal N5 is slightly slower than static-only despite a better profiled Graph critical path, so the current patch is retained for analysis but is not a performance promotion."
+  ],
+  "kernel_metrics": {
+    "_router_triton_kernel": {
+      "delta_ms_per_rank_step": 0.0010031912499999796,
+      "duration_change_fraction": 0.004007808002788771,
+      "kernel": "_router_triton_kernel",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 3.3374561166666665,
+        "ms_per_rank_step": 0.25030920875
+      },
+      "topk_on_static": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 3.350832,
+        "ms_per_rank_step": 0.2513124
+      }
+    },
+    "combine": {
+      "delta_ms_per_rank_step": -0.00429930000000045,
+      "duration_change_fraction": -0.0017900765325586931,
+      "kernel": "combine",
+      "static_only": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 16.011605916666667,
+        "ms_per_rank_step": 2.4017408875000004
+      },
+      "topk_on_static": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 15.982943916666667,
+        "ms_per_rank_step": 2.3974415875
+      }
+    },
+    "dispatch": {
+      "delta_ms_per_rank_step": -0.09152754374999983,
+      "duration_change_fraction": -0.05721004914448846,
+      "kernel": "dispatch",
+      "static_only": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 10.6656721,
+        "ms_per_rank_step": 1.599850815
+      },
+      "topk_on_static": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 10.055488475,
+        "ms_per_rank_step": 1.50832327125
+      }
+    },
+    "mask_topk_ids_padded_region": {
+      "delta_ms_per_rank_step": -0.1127367625,
+      "duration_change_fraction": -1.0,
+      "kernel": "mask_topk_ids_padded_region",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 1.5031568333333332,
+        "ms_per_rank_step": 0.1127367625
+      },
+      "topk_on_static": {
+        "count": 0,
+        "launches_per_rank_step": 0.0,
+        "mean_kernel_us": null,
+        "ms_per_rank_step": 0.0
+      }
+    },
+    "per_token_group_quant_8bit_v2_kernel": {
+      "delta_ms_per_rank_step": 0.024814761249999928,
+      "duration_change_fraction": 0.029129681725025725,
+      "kernel": "per_token_group_quant_8bit_v2_kernel",
+      "static_only": {
+        "count": 328800,
+        "launches_per_rank_step": 411.0,
+        "mean_kernel_us": 2.0726813503649635,
+        "ms_per_rank_step": 0.8518720350000001
+      },
+      "topk_on_static": {
+        "count": 328800,
+        "launches_per_rank_step": 411.0,
+        "mean_kernel_us": 2.133057898418491,
+        "ms_per_rank_step": 0.87668679625
+      }
+    },
+    "sm100_fp8_fp4_gemm_1d1d_impl": {
+      "delta_ms_per_rank_step": 0.007589063750000236,
+      "duration_change_fraction": 0.0010581178378190614,
+      "kernel": "sm100_fp8_fp4_gemm_1d1d_impl",
+      "static_only": {
+        "count": 448800,
+        "launches_per_rank_step": 561.0,
+        "mean_kernel_us": 12.7847224442959,
+        "ms_per_rank_step": 7.17222929125
+      },
+      "topk_on_static": {
+        "count": 448800,
+        "launches_per_rank_step": 561.0,
+        "mean_kernel_us": 12.798250187165776,
+        "ms_per_rank_step": 7.179818355
+      }
+    },
+    "unrolled_elementwise_kernel": {
+      "delta_ms_per_rank_step": 0.02589320374999997,
+      "duration_change_fraction": 0.24544584961685323,
+      "kernel": "unrolled_elementwise_kernel",
+      "static_only": {
+        "count": 61600,
+        "launches_per_rank_step": 77.0,
+        "mean_kernel_us": 1.3700593181818181,
+        "ms_per_rank_step": 0.10549456750000001
+      },
+      "topk_on_static": {
+        "count": 61600,
+        "launches_per_rank_step": 77.0,
+        "mean_kernel_us": 1.7063346915584416,
+        "ms_per_rank_step": 0.13138777124999998
+      }
+    }
+  },
+  "runtime_api": {
+    "static_only": {
+      "cudaEventQuery": {
+        "calls": 0,
+        "duration_ns": 0
+      },
+      "cudaGraphLaunch": {
+        "calls": 801,
+        "duration_ns": 1044235596
+      },
+      "cudaMemcpyAsync": {
+        "calls": 8016,
+        "duration_ns": 14073637981
+      },
+      "cudaStreamSynchronize": {
+        "calls": 800,
+        "duration_ns": 5527564
+      }
+    },
+    "topk_on_static": {
+      "cudaEventQuery": {
+        "calls": 0,
+        "duration_ns": 0
+      },
+      "cudaGraphLaunch": {
+        "calls": 803,
+        "duration_ns": 1017040236
+      },
+      "cudaMemcpyAsync": {
+        "calls": 8032,
+        "duration_ns": 14024680912
+      },
+      "cudaStreamSynchronize": {
+        "calls": 800,
+        "duration_ns": 5520622
+      }
+    }
+  },
+  "scope": "matched exact first 100 complete CUDA Graph replays/device; Req128 DP8 local-M16",
+  "shutdown": {
+    "gpu_compute_apps": "",
+    "server_processes": []
+  },
+  "static_only_prefix": "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_static_m16_req128_graph16_formal_nsys_20260817_01/req128_100k_1k_cap128_static_only_m16_graph16_deepep_ll_100step",
+  "status": "PASS",
+  "top_kernel_deltas": [
+    {
+      "delta_ms_per_rank_step": -0.1127367625,
+      "duration_change_fraction": -1.0,
+      "kernel": "mask_topk_ids_padded_region",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 1.5031568333333332,
+        "ms_per_rank_step": 0.1127367625
+      },
+      "topk_on_static": {
+        "count": 0,
+        "launches_per_rank_step": 0.0,
+        "mean_kernel_us": null,
+        "ms_per_rank_step": 0.0
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.09152754374999983,
+      "duration_change_fraction": -0.05721004914448846,
+      "kernel": "dispatch",
+      "static_only": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 10.6656721,
+        "ms_per_rank_step": 1.599850815
+      },
+      "topk_on_static": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 10.055488475,
+        "ms_per_rank_step": 1.50832327125
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.02589320374999997,
+      "duration_change_fraction": 0.24544584961685323,
+      "kernel": "unrolled_elementwise_kernel",
+      "static_only": {
+        "count": 61600,
+        "launches_per_rank_step": 77.0,
+        "mean_kernel_us": 1.3700593181818181,
+        "ms_per_rank_step": 0.10549456750000001
+      },
+      "topk_on_static": {
+        "count": 61600,
+        "launches_per_rank_step": 77.0,
+        "mean_kernel_us": 1.7063346915584416,
+        "ms_per_rank_step": 0.13138777124999998
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.024814761249999928,
+      "duration_change_fraction": 0.029129681725025725,
+      "kernel": "per_token_group_quant_8bit_v2_kernel",
+      "static_only": {
+        "count": 328800,
+        "launches_per_rank_step": 411.0,
+        "mean_kernel_us": 2.0726813503649635,
+        "ms_per_rank_step": 0.8518720350000001
+      },
+      "topk_on_static": {
+        "count": 328800,
+        "launches_per_rank_step": 411.0,
+        "mean_kernel_us": 2.133057898418491,
+        "ms_per_rank_step": 0.87668679625
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.007589063750000236,
+      "duration_change_fraction": 0.0010581178378190614,
+      "kernel": "sm100_fp8_fp4_gemm_1d1d_impl",
+      "static_only": {
+        "count": 448800,
+        "launches_per_rank_step": 561.0,
+        "mean_kernel_us": 12.7847224442959,
+        "ms_per_rank_step": 7.17222929125
+      },
+      "topk_on_static": {
+        "count": 448800,
+        "launches_per_rank_step": 561.0,
+        "mean_kernel_us": 12.798250187165776,
+        "ms_per_rank_step": 7.179818355
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.00429930000000045,
+      "duration_change_fraction": -0.0017900765325586931,
+      "kernel": "combine",
+      "static_only": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 16.011605916666667,
+        "ms_per_rank_step": 2.4017408875000004
+      },
+      "topk_on_static": {
+        "count": 120000,
+        "launches_per_rank_step": 150.0,
+        "mean_kernel_us": 15.982943916666667,
+        "ms_per_rank_step": 2.3974415875
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.001479073750000004,
+      "duration_change_fraction": 0.010266679048770211,
+      "kernel": "vectorized_elementwise_kernel",
+      "static_only": {
+        "count": 80800,
+        "launches_per_rank_step": 101.0,
+        "mean_kernel_us": 1.4263906064356435,
+        "ms_per_rank_step": 0.14406545125
+      },
+      "topk_on_static": {
+        "count": 80800,
+        "launches_per_rank_step": 101.0,
+        "mean_kernel_us": 1.441034900990099,
+        "ms_per_rank_step": 0.145544525
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0010031912499999796,
+      "duration_change_fraction": 0.004007808002788771,
+      "kernel": "_router_triton_kernel",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 3.3374561166666665,
+        "ms_per_rank_step": 0.25030920875
+      },
+      "topk_on_static": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 3.350832,
+        "ms_per_rank_step": 0.2513124
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.000942522499999987,
+      "duration_change_fraction": -0.004543162368252696,
+      "kernel": "silu_mul_quant_varlen_kernel",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 2.7661275666666665,
+        "ms_per_rank_step": 0.2074595675
+      },
+      "topk_on_static": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 2.7535605999999997,
+        "ms_per_rank_step": 0.206517045
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0007472749999999917,
+      "duration_change_fraction": 0.0039792627307850825,
+      "kernel": "act_and_mul_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.40759391025641,
+        "ms_per_rank_step": 0.187792325
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.4171743589743593,
+        "ms_per_rank_step": 0.1885396
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0004992787499999984,
+      "duration_change_fraction": 0.0017139729503183876,
+      "kernel": "splitKreduce_kernel",
+      "static_only": {
+        "count": 76800,
+        "launches_per_rank_step": 96.0,
+        "mean_kernel_us": 3.0343654557291666,
+        "ms_per_rank_step": 0.29129908374999997
+      },
+      "topk_on_static": {
+        "count": 76800,
+        "launches_per_rank_step": 96.0,
+        "mean_kernel_us": 3.0395662760416666,
+        "ms_per_rank_step": 0.29179836249999996
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0003289424999999846,
+      "duration_change_fraction": 0.0026308004819843855,
+      "kernel": "nvjet_sm103_tst_32x64_64x16_4x1_v_bz_splitK_TNN",
+      "static_only": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 5.954054166666666,
+        "ms_per_rank_step": 0.1250351375
+      },
+      "topk_on_static": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 5.969718095238095,
+        "ms_per_rank_step": 0.12536408
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0002739200000000386,
+      "duration_change_fraction": 0.00046678967894830947,
+      "kernel": "topk_small_batch_kernel",
+      "static_only": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 27.943654523809524,
+        "ms_per_rank_step": 0.586816745
+      },
+      "topk_on_static": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 27.956698333333335,
+        "ms_per_rank_step": 0.5870906650000001
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.00020868750000002656,
+      "duration_change_fraction": 0.00014406865042837502,
+      "kernel": "flash_fwd_splitkv_mla_fp8_sparse_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 18.570874102564105,
+        "ms_per_rank_step": 1.4485281799999998
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 18.57354958333333,
+        "ms_per_rank_step": 1.4487368674999999
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.0001832849999999775,
+      "duration_change_fraction": -0.00019709298969916578,
+      "kernel": "flash_fwd_mla_combine_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 11.92233014423077,
+        "ms_per_rank_step": 0.92994175125
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 11.919980336538462,
+        "ms_per_rank_step": 0.92975846625
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.00012721874999999105,
+      "duration_change_fraction": -0.00034146820592129146,
+      "kernel": "fused_rope_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 4.776461137820513,
+        "ms_per_rank_step": 0.37256396875
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 4.774830128205128,
+        "ms_per_rank_step": 0.37243675
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.00012530500000001998,
+      "duration_change_fraction": 0.0004169994195353244,
+      "kernel": "nvjet_sm103_tst_384x16_64x4_2x1_2cta_v_bz_TNT",
+      "static_only": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 300.492025,
+        "ms_per_rank_step": 0.300492025
+      },
+      "topk_on_static": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 300.61733000000004,
+        "ms_per_rank_step": 0.30061733
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -0.00011483874999998478,
+      "duration_change_fraction": -0.001023738027900012,
+      "kernel": "set_mla_kv_buffer_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.4381527564102563,
+        "ms_per_rank_step": 0.11217591499999999
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.4366804647435898,
+        "ms_per_rank_step": 0.11206107625
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 0.0001070424999999875,
+      "duration_change_fraction": 0.0005566134450856186,
+      "kernel": "kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign16o2048i64div81_tensorptrbf16gmemalign16o20481_tensorptrbf16gmemalign16o2048i64div81___Tru_0",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.465516698717949,
+        "ms_per_rank_step": 0.1923103025
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.4668890384615385,
+        "ms_per_rank_step": 0.192417345
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -9.455999999999354e-05,
+      "duration_change_fraction": -0.0004971293650960495,
+      "kernel": "elementwise_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.438616137820513,
+        "ms_per_rank_step": 0.19021205875
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.4374038301282055,
+        "ms_per_rank_step": 0.19011749875
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -8.63649999999997e-05,
+      "duration_change_fraction": -0.010738456144102848,
+      "kernel": "indexSelectSmallIndex",
+      "static_only": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 8.04259,
+        "ms_per_rank_step": 0.00804259
+      },
+      "topk_on_static": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 7.956225000000001,
+        "ms_per_rank_step": 0.007956225
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -8.567125000003006e-05,
+      "duration_change_fraction": -0.0001070517542945959,
+      "kernel": "sm100_paged_mqa_logits",
+      "static_only": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 38.10851452380952,
+        "ms_per_rank_step": 0.800278805
+      },
+      "topk_on_static": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 38.10443494047619,
+        "ms_per_rank_step": 0.80019313375
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 7.435750000000033e-05,
+      "duration_change_fraction": 0.002647263429368163,
+      "kernel": "get_mla_metadata_kernel",
+      "static_only": {
+        "count": 793,
+        "launches_per_rank_step": 0.99125,
+        "mean_kernel_us": 28.336383354350566,
+        "ms_per_rank_step": 0.02808844
+      },
+      "topk_on_static": {
+        "count": 795,
+        "launches_per_rank_step": 0.99375,
+        "mean_kernel_us": 28.339922012578615,
+        "ms_per_rank_step": 0.0281627975
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -6.401625000000688e-05,
+      "duration_change_fraction": -0.000583712542846615,
+      "kernel": "kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign16o512i64div81_tensorptrbf16gmemalign16o5121_tensorptrbf16gmemalign16o512i64div81___True_4_0",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.4060365224358975,
+        "ms_per_rank_step": 0.10967084875000001
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.4052158012820513,
+        "ms_per_rank_step": 0.1096068325
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -5.918125000003993e-05,
+      "duration_change_fraction": -0.00014371235615417977,
+      "kernel": "nvjet_sm103_tst_128x16_64x12_2x1_2cta_v_bz_TNT",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 5.279531939102564,
+        "ms_per_rank_step": 0.41180349125000004
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 5.278773205128205,
+        "ms_per_rank_step": 0.41174431
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 5.8993749999999845e-05,
+      "duration_change_fraction": 0.002749039248789664,
+      "kernel": "_fused_dsa_decode_metadata_kernel",
+      "static_only": {
+        "count": 793,
+        "launches_per_rank_step": 0.99125,
+        "mean_kernel_us": 21.64920050441362,
+        "ms_per_rank_step": 0.02145977
+      },
+      "topk_on_static": {
+        "count": 795,
+        "launches_per_rank_step": 0.99375,
+        "mean_kernel_us": 21.654101886792454,
+        "ms_per_rank_step": 0.02151876375
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -5.402124999998037e-05,
+      "duration_change_fraction": -0.00014193253183547583,
+      "kernel": "nvjet_sm103_tst_256x16_64x6_2x1_2cta_v_bz_TNT",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 4.8796433012820515,
+        "ms_per_rank_step": 0.3806121775
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 4.878950721153846,
+        "ms_per_rank_step": 0.38055815625
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -5.0436249999999926e-05,
+      "duration_change_fraction": -0.04355137624680361,
+      "kernel": "clamp_position_kernel",
+      "static_only": {
+        "count": 793,
+        "launches_per_rank_step": 0.99125,
+        "mean_kernel_us": 1.1683089533417403,
+        "ms_per_rank_step": 0.00115808625
+      },
+      "topk_on_static": {
+        "count": 795,
+        "launches_per_rank_step": 0.99375,
+        "mean_kernel_us": 1.1146163522012578,
+        "ms_per_rank_step": 0.0011076500000000002
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -4.724124999999635e-05,
+      "duration_change_fraction": -7.471805430947498e-05,
+      "kernel": "kernel_cutlass_kernel_flashinfernormkernelsfused_add_rmsnormFusedAddRMSNormKernel_object_at__tensorptrbf16gmemalign128o614461441_tensorptrbf16gmemalign128o614461441_tensorptrbf16gmemalign_0",
+      "static_only": {
+        "count": 124800,
+        "launches_per_rank_step": 156.0,
+        "mean_kernel_us": 4.0529498317307695,
+        "ms_per_rank_step": 0.63226017375
+      },
+      "topk_on_static": {
+        "count": 124800,
+        "launches_per_rank_step": 156.0,
+        "mean_kernel_us": 4.052647003205128,
+        "ms_per_rank_step": 0.6322129325
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 4.152999999999796e-05,
+      "duration_change_fraction": 0.0003338295024697402,
+      "kernel": "_quantize_k_cache_fast_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.594933621794872,
+        "ms_per_rank_step": 0.1244048225
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 1.5954660576923076,
+        "ms_per_rank_step": 0.1244463525
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 4.0108750000001844e-05,
+      "duration_change_fraction": 0.0033512469652923205,
+      "kernel": "index_elementwise_kernel",
+      "static_only": {
+        "count": 3193,
+        "launches_per_rank_step": 3.99125,
+        "mean_kernel_us": 2.9986360789226434,
+        "ms_per_rank_step": 0.01196830625
+      },
+      "topk_on_static": {
+        "count": 3195,
+        "launches_per_rank_step": 3.99375,
+        "mean_kernel_us": 3.0068018779342722,
+        "ms_per_rank_step": 0.012008415000000001
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -3.4473750000006687e-05,
+      "duration_change_fraction": -0.000795012926202876,
+      "kernel": "fused_q_indexer_rope_hadamard_quant",
+      "static_only": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 2.0648810714285712,
+        "ms_per_rank_step": 0.043362502500000004
+      },
+      "topk_on_static": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 2.063239464285714,
+        "ms_per_rank_step": 0.04332802875
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -3.138375000003024e-05,
+      "duration_change_fraction": -0.00018572246853976182,
+      "kernel": "concat_mla_absorb_q_kernel",
+      "static_only": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.1664356089743593,
+        "ms_per_rank_step": 0.16898197750000002
+      },
+      "topk_on_static": {
+        "count": 62400,
+        "launches_per_rank_step": 78.0,
+        "mean_kernel_us": 2.1660332532051285,
+        "ms_per_rank_step": 0.16895059375
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -2.9382499999994205e-05,
+      "duration_change_fraction": -0.0005800116668558397,
+      "kernel": "fused_k_indexer_norm_rope_store",
+      "static_only": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 2.4123077976190475,
+        "ms_per_rank_step": 0.05065846375
+      },
+      "topk_on_static": {
+        "count": 16800,
+        "launches_per_rank_step": 21.0,
+        "mean_kernel_us": 2.410908630952381,
+        "ms_per_rank_step": 0.050629081250000006
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 2.2192500000000042e-05,
+      "duration_change_fraction": 0.013386545744904721,
+      "kernel": "alloc_decode_kernel",
+      "static_only": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 1.65782125,
+        "ms_per_rank_step": 0.00165782125
+      },
+      "topk_on_static": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 1.68001375,
+        "ms_per_rank_step": 0.00168001375
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 1.4768749999999895e-05,
+      "duration_change_fraction": 0.011148224681782448,
+      "kernel": "multi_tensor_apply_kernel",
+      "static_only": {
+        "count": 793,
+        "launches_per_rank_step": 0.99125,
+        "mean_kernel_us": 1.3364564943253467,
+        "ms_per_rank_step": 0.0013247625000000001
+      },
+      "topk_on_static": {
+        "count": 795,
+        "launches_per_rank_step": 0.99375,
+        "mean_kernel_us": 1.3479559748427674,
+        "ms_per_rank_step": 0.00133953125
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 1.240750000000004e-05,
+      "duration_change_fraction": 0.0035214740380868914,
+      "kernel": "kernel_cutlass_kernel_flashinfernormkernelsrmsnormRMSNormKernel_object_at__tensorptrbf16gmemalign128o614461441_tensorptrbf16gmemalign16o61441_tensorptrbf16gmemalign128o614461441___True_2__0",
+      "static_only": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 3.5233825000000003,
+        "ms_per_rank_step": 0.0035233825
+      },
+      "topk_on_static": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 3.53579,
+        "ms_per_rank_step": 0.00353579
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -7.75124999996546e-06,
+      "duration_change_fraction": -2.5066910885662708e-05,
+      "kernel": "nvjet_sm103_tss_32x64_64x16_4x1_v_bz_splitK_TNN",
+      "static_only": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 4.12296515,
+        "ms_per_rank_step": 0.30922238625
+      },
+      "topk_on_static": {
+        "count": 60000,
+        "launches_per_rank_step": 75.0,
+        "mean_kernel_us": 4.1228618,
+        "ms_per_rank_step": 0.309214635
+      }
+    },
+    {
+      "delta_ms_per_rank_step": -6.716250000000229e-06,
+      "duration_change_fraction": -0.0006240894340021619,
+      "kernel": "reduce_kernel",
+      "static_only": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 10.76167875,
+        "ms_per_rank_step": 0.01076167875
+      },
+      "topk_on_static": {
+        "count": 800,
+        "launches_per_rank_step": 1.0,
+        "mean_kernel_us": 10.7549625,
+        "ms_per_rank_step": 0.0107549625
+      }
+    },
+    {
+      "delta_ms_per_rank_step": 4.316249999999737e-06,
+      "duration_change_fraction": 0.0024473861589786594,
+      "kernel": "sm100_paged_mqa_logits_metadata",
+      "static_only": {
+        "count": 793,
+        "launches_per_rank_step": 0.99125,
+        "mean_kernel_us": 1.7791841109709963,
+        "ms_per_rank_step": 0.00176361625
+      },
+      "topk_on_static": {
+        "count": 795,
+        "launches_per_rank_step": 0.99375,
+        "mean_kernel_us": 1.779051572327044,
+        "ms_per_rank_step": 0.0017679324999999998
+      }
+    }
+  ],
+  "topk_on_static_prefix": "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_static_topk_m16_req128_graph16_formal_nsys_20260817_01/req128_100k_1k_cap128_topk_on_static_m16_graph16_deepep_ll_100step",
+  "workload": {
+    "completed_requests": 128,
+    "decode_numerator": 127872,
+    "dp_rank_counts": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "graph": true,
+    "profiled_throughput_tok_s": 1483.98,
+    "queue": 0,
+    "retraction": 0,
+    "rows_per_rank": [
+      99,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99
+    ],
+    "strict_default": "PASS",
+    "strict_min80": "PASS",
+    "validator": "PASS",
+    "vectors": "128x1000"
+  }
+}

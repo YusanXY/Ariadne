@@ -15,7 +15,6 @@ duplicate keys, and implicit YAML magic are rejected.
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 import sys
@@ -35,6 +34,14 @@ class _Line:
     text: str
 
 
+@dataclass(frozen=True)
+class _StructuralScan:
+    """Unquoted structural characters found on one logical YAML line."""
+
+    comment_index: Optional[int]
+    mapping_delimiters: tuple[int, ...]
+
+
 _KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 _INT_RE = re.compile(r"^-?(?:0|[1-9][0-9]*)$")
 _FLOAT_RE = re.compile(
@@ -43,10 +50,21 @@ _FLOAT_RE = re.compile(
 )
 
 
-def _without_comment(raw: str, line_number: int) -> str:
+def _scan_structural(raw: str, line_number: int) -> _StructuralScan:
+    """Scan quoting once for comments and block-mapping delimiters.
+
+    This skill intentionally accepts a small YAML subset.  In block context a
+    colon is a mapping delimiter only when it is followed by whitespace or the
+    end of the line.  That keeps URI and digest scalars such as ``https://``
+    and ``sha256:...`` intact.
+    """
     quote: Optional[str] = None
     escaped = False
-    for index, char in enumerate(raw):
+    flow_depth = 0
+    mapping_delimiters: list[int] = []
+    index = 0
+    while index < len(raw):
+        char = raw[index]
         if quote == '"':
             if escaped:
                 escaped = False
@@ -55,41 +73,69 @@ def _without_comment(raw: str, line_number: int) -> str:
             elif char == quote:
                 quote = None
         elif quote == "'":
-            if char == quote:
+            if char == "'":
+                if index + 1 < len(raw) and raw[index + 1] == "'":
+                    index += 2
+                    continue
                 quote = None
         elif char in ("'", '"'):
             quote = char
+        elif char in "[{":
+            flow_depth += 1
+        elif char in "]}" and flow_depth:
+            flow_depth -= 1
         elif char == "#" and (index == 0 or raw[index - 1].isspace()):
-            return raw[:index]
+            return _StructuralScan(index, tuple(mapping_delimiters))
+        elif (
+            char == ":"
+            and flow_depth == 0
+            and (index + 1 == len(raw) or raw[index + 1].isspace())
+        ):
+            mapping_delimiters.append(index)
+        index += 1
     if quote is not None:
         raise YamlSubsetError(f"line {line_number}: unterminated quoted scalar")
-    return raw
+    return _StructuralScan(None, tuple(mapping_delimiters))
+
+
+def _without_comment(raw: str, line_number: int) -> str:
+    scan = _scan_structural(raw, line_number)
+    return raw if scan.comment_index is None else raw[: scan.comment_index]
 
 
 def _split_mapping(text: str, line_number: int) -> tuple[str, str]:
-    quote: Optional[str] = None
-    escaped = False
-    for index, char in enumerate(text):
-        if quote == '"':
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == quote:
-                quote = None
-        elif quote == "'":
-            if char == quote:
-                quote = None
-        elif char in ("'", '"'):
-            quote = char
-        elif char == ":":
-            key = text[:index].strip()
-            if not _KEY_RE.fullmatch(key):
-                raise YamlSubsetError(
-                    f"line {line_number}: mapping key {key!r} must match {_KEY_RE.pattern}"
-                )
-            return key, text[index + 1 :].strip()
+    scan = _scan_structural(text, line_number)
+    if scan.mapping_delimiters:
+        index = scan.mapping_delimiters[0]
+        key = text[:index].strip()
+        if not _KEY_RE.fullmatch(key):
+            raise YamlSubsetError(
+                f"line {line_number}: mapping key {key!r} must match {_KEY_RE.pattern}"
+            )
+        return key, text[index + 1 :].strip()
     raise YamlSubsetError(f"line {line_number}: expected a mapping entry")
+
+
+def _single_quoted_scalar(text: str, line_number: int) -> str:
+    """Decode YAML single quotes without borrowing Python string semantics."""
+    if len(text) < 2 or text[-1] != "'":
+        raise YamlSubsetError(f"line {line_number}: invalid single-quoted string")
+    inner = text[1:-1]
+    result: list[str] = []
+    index = 0
+    while index < len(inner):
+        char = inner[index]
+        if char != "'":
+            result.append(char)
+            index += 1
+            continue
+        if index + 1 >= len(inner) or inner[index + 1] != "'":
+            raise YamlSubsetError(
+                f"line {line_number}: escape a single quote as two single quotes"
+            )
+        result.append("'")
+        index += 2
+    return "".join(result)
 
 
 def _scalar(text: str, line_number: int) -> Any:
@@ -114,15 +160,7 @@ def _scalar(text: str, line_number: int) -> Any:
             raise YamlSubsetError(f"line {line_number}: quoted scalar must be a string")
         return value
     if text.startswith("'"):
-        try:
-            value = ast.literal_eval(text)
-        except (SyntaxError, ValueError) as exc:
-            raise YamlSubsetError(
-                f"line {line_number}: invalid single-quoted string"
-            ) from exc
-        if not isinstance(value, str):
-            raise YamlSubsetError(f"line {line_number}: quoted scalar must be a string")
-        return value
+        return _single_quoted_scalar(text, line_number)
     if text.startswith(("[", "{")):
         def reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             result: dict[str, Any] = {}
@@ -421,14 +459,15 @@ def validate_graph(
             _check_one_path(
                 baseline["config"], "$.baseline.config", errors, root, check_paths_exist
             )
-        if "manifest" in baseline:
-            _check_one_path(
-                baseline["manifest"],
-                "$.baseline.manifest",
-                errors,
-                root,
-                check_paths_exist,
-            )
+        for field in ("manifest", "version_manifest"):
+            if field in baseline:
+                _check_one_path(
+                    baseline[field],
+                    f"$.baseline.{field}",
+                    errors,
+                    root,
+                    check_paths_exist,
+                )
         for field in ("results", "artifacts"):
             if field in baseline:
                 _check_path_list(
@@ -493,14 +532,15 @@ def validate_graph(
                 if candidate_id in candidate_ids:
                     errors.append(f"duplicate candidate id: {candidate_id!r}")
                 candidate_ids.add(candidate_id)
-            if "report" in candidate:
-                _check_one_path(
-                    candidate["report"],
-                    f"{candidate_location}.report",
-                    errors,
-                    root,
-                    check_paths_exist,
-                )
+            for field in ("record", "report"):
+                if field in candidate:
+                    _check_one_path(
+                        candidate[field],
+                        f"{candidate_location}.{field}",
+                        errors,
+                        root,
+                        check_paths_exist,
+                    )
             if "implementation_order" in candidate:
                 order = candidate["implementation_order"]
                 if isinstance(order, bool) or not isinstance(order, int) or order < 0:

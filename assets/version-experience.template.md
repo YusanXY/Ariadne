@@ -1,30 +1,24 @@
 # Experience: CHANGE_ME_VERSION_ID
 
-## Version identity
+This document owns reusable interpretation only. Do not make it the canonical
+source for measurements, implementation identity, profiler paths, or decisions.
 
-- Version manifest: `versions/CHANGE_ME_VERSION_ID/version-manifest.yaml`
-- Source repository / commit / optional patch: CHANGE_ME
-- Workload or comparison context: CHANGE_ME
+## Canonical record references
 
-## Candidate and evidence index
+- Version ID: `CHANGE_ME_VERSION_ID`
+- Candidate IDs: CHANGE_ME
+- Experiment IDs: CHANGE_ME
+- Decision IDs: CHANGE_ME
 
-Keep exact candidate-local paths. This connects each conclusion to the implementation
-record and the NSys/NCU evidence that motivated it.
-
-| Candidate ID | Candidate report | NSys paths | NCU paths | Other evidence |
-|---|---|---|---|---|
-| CHANGE_ME | `candidates/CHANGE_ME/candidate-report.md` | `candidates/CHANGE_ME/profiles/nsys/CHANGE_ME` | `candidates/CHANGE_ME/profiles/ncu/CHANGE_ME` | CHANGE_ME_OR_NONE |
-
-## Conclusions
+## Reusable conclusions
 
 ### CHANGE_ME_SHORT_CONCLUSION
 
-- Candidate IDs: CHANGE_ME
-- Observation: CHANGE_ME
+- Observation or lesson: CHANGE_ME
 - Explanation or remaining uncertainty: CHANGE_ME
-- Supporting profile paths: CHANGE_ME
-- End-to-end evidence, if available: CHANGE_ME_OR_NONE
-- Reuse conditions or cautions: CHANGE_ME
+- Reuse conditions: CHANGE_ME
+- Evidence experiment IDs: CHANGE_ME
+- Decision IDs: CHANGE_ME
 
-Add, remove, or reorganize conclusions as useful. Positive, negative, neutral, and
-inconclusive experience are all valid; this template defines no validation threshold.
+Add, remove, or reorganize conclusions as useful. Numbers repeated here are
+human-readable quotations; the referenced experiment record remains canonical.

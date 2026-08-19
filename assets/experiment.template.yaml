@@ -1,0 +1,46 @@
+schema_version: "1.0"
+record_kind: "experiment"
+project_id: "CHANGE_ME_PROJECT_ID"
+experiment_id: "CHANGE_ME_EXPERIMENT_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# This record owns observations and measurement evidence. Candidate intent,
+# implementation identity, and promotion decisions live in their own records.
+subject:
+  candidate_id: "CHANGE_ME_CANDIDATE_ID_OR_NOT_APPLICABLE"
+  baseline_version_id: "CHANGE_ME_BASELINE_VERSION_ID"
+  candidate_version_id: "CHANGE_ME_CANDIDATE_VERSION_ID"
+
+contract:
+  baseline_config: "baseline/baseline-config.yaml"
+  contract_snapshot: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
+  workload_fingerprint: "CHANGE_ME_SHA256"
+  comparison_kind: "CHANGE_ME_ENDPOINT_OR_MICRO_OR_PROFILE"
+
+execution:
+  commands: []
+  environment_artifacts: []
+  warmup_policy: "CHANGE_ME"
+  measured_repetition_policy: "CHANGE_ME"
+  comparison_order_or_pairing: "CHANGE_ME"
+
+observations:
+  correctness:
+    status: "not_run"
+    metrics: {}
+    raw_artifacts: []
+    invalid_runs: []
+  performance:
+    status: "not_run"
+    primary_metric: "CHANGE_ME_METRIC_AND_UNITS"
+    raw_samples: []
+    statistics: {}
+    raw_artifacts: []
+    invalid_runs: []
+  profiles: []
+
+interpretation:
+  summary: "CHANGE_ME_OBSERVED_RESULT_WITHOUT_PROMOTION_DECISION"
+  limitations: []
+
+extensions: {}

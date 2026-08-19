@@ -121,7 +121,7 @@ DSV4 C4 MQA Query 聚合示例：duration `723.168 → 455.616 us`，Compute SOL
 
 ```text
 candidates/<candidate-id>/
-├── candidate-report.md
+├── candidate.yaml
 ├── commands/                       # 可选：只保存复现命令或指针
 ├── profiles/
 │   ├── nsys/<capture-id>/
@@ -134,12 +134,14 @@ candidates/<candidate-id>/
 │       └── analysis.md
 └── related-artifacts/              # 可选：小型日志、摘要或外部URI清单
 
+experiments/<experiment-id>/experiment.yaml
+decisions/<decision-id>/decision.yaml
 experience/<version-id>/experience.md
 ```
 
-`candidates/` 不是实现源码副本：实现由源码 worktree、commit、patch 和 build identity 定位。Candidate report 只总结假设、改动定位、验证结果和 profile 路径。若同一 Version 汇总一个或多个 Candidate，在 `experience/<version-id>/experience.md` 中逐项链接这些 Candidate 及其 NSys/NCU capture，使经验结论能够追溯到具体证据。
+`candidates/` 不是实现源码副本：candidate.yaml 只拥有假设和改动意图，实现由 version manifest 中的源码 worktree、commit、patch 和 build identity 定位。Experiment 记录准确的 NSys/NCU capture 路径与观测；Decision 只引用 experiment ID；Experience 只引用 candidate、version、experiment 和 decision ID，使结论能够追溯到具体证据而不复制事实。
 
-Skill 内只收录小型分析文档和 catalog。大型二进制可保留在 Candidate 的 profile 目录或外部归档；使用外部归档时，在 report 中登记稳定路径/URI、SHA、workload 和关键指标。
+Skill 内只收录小型分析文档和 catalog。大型二进制可保留在 Candidate 的 profile 目录或外部归档；使用外部归档时，在 experiment 记录中登记稳定路径/URI、SHA、workload 和关键指标。
 
 ## 8. 可复用查询和实证
 

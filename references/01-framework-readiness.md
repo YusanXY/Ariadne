@@ -56,13 +56,17 @@ Store only what is useful for the project. A typical lightweight layout is:
 ```text
 baseline/baseline-config.yaml
 baseline/logs/
-results/baseline/experiment-summary.md
-results/baseline/raw/framework/call-graph.md
-results/baseline/raw/framework/support-matrix.yaml
-results/baseline/raw/framework/dispatch-checks.*
 versions/<version-id>/version-manifest.yaml
+experiments/<experiment-id>/experiment.yaml
+candidates/<candidate-id>/candidate.yaml
+candidates/<candidate-id>/logs/framework/call-graph.md
+candidates/<candidate-id>/logs/framework/support-matrix.yaml
+candidates/<candidate-id>/logs/framework/dispatch-checks.*
 ```
 
 NSys/NCU directories are available when the user protocol or diagnosis calls for them; they are not required merely to create a candidate record.
 
-In summaries, distinguish what was observed, contradicted, missing, or assumed. The user decides whether the available evidence is enough to begin optimization.
+In the experiment observation, distinguish what was observed, contradicted,
+missing, or assumed. Keep implementation identity in the version manifest and
+the optimization hypothesis in the candidate record. The user decides whether
+the available evidence is enough to begin optimization.

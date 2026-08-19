@@ -1,27 +1,28 @@
-schema_version: "1.0"
+schema_version: "2.0"
+record_kind: "search_graph"
 project_id: "CHANGE_ME_PROJECT_ID"
 updated_at: "1970-01-01T00:00:00Z"
 
-# This file is a notebook index, not a scheduling or acceptance policy.
-# Add as many or as few stages, rounds, and candidates as the project needs.
+# This file owns search topology and workflow state. It is not the owner of
+# hypotheses, implementations, measurements, evidence, or decisions.
 baseline:
-  version_id: "baseline"
   config: "baseline/baseline-config.yaml"
-  manifest: "versions/baseline/version-manifest.yaml"
-  results: []
-  artifacts: []
-  notes: "Record the baseline chosen by the user; validation rules live in the baseline config."
+  version_manifest: "versions/baseline/version-manifest.yaml"
+  notes: "The baseline contract and implementation identity are canonical in the referenced records."
 
-# These examples are optional labels. Rename, remove, reorder, repeat, or add stages.
+# Optional search-lens labels. Rename, remove, reorder, or extend them.
 stages:
   - id: "boundary-localization"
     description: "Possible work on operator boundaries, GPU-local control, or communication."
   - id: "fused-operator-tuning"
     description: "Possible work inside an established fused operator, including MFU/SOL analysis."
 
-# Add round and candidate records only when there is something real to track.
-# Suggested candidate links are:
-#   report: candidates/<candidate-id>/candidate-report.md
-#   result.artifacts[].path: candidates/<candidate-id>/profiles/{nsys,ncu}/<capture-id>/<file>
-#   result.experience: experience/<version-id>/experience.md
+# A candidate entry contains only navigation and search state:
+# - id: candidate-example
+#   record: candidates/candidate-example/candidate.yaml
+#   parent_candidate_ids: []
+#   implementation_order: 0
+#   state: proposed
+# Candidate intent lives in candidate.yaml. Versions, experiments, decisions,
+# and experience refer to the candidate by ID and remain their own owners.
 rounds: []

@@ -25,13 +25,14 @@ TEMPLATE_OUTPUTS = {
     "baseline-config.template.yaml": Path("baseline/baseline-config.yaml"),
     "search-graph.template.yaml": Path("search/search-graph.yaml"),
     "version-manifest.template.yaml": Path("versions/baseline/version-manifest.yaml"),
-    "experiment-summary.template.md": Path("results/baseline/experiment-summary.md"),
 }
 
 EMPTY_DIRECTORIES = (
     "baseline/logs",
     "candidates",
-    "results/baseline/raw",
+    "experiments",
+    "decisions",
+    "results",
     "experience",
     "search/snapshots",
 )
@@ -69,7 +70,7 @@ def _render(template: Path, project_id: str, created_at: str) -> str:
     text = template.read_text(encoding="utf-8")
     text = text.replace("CHANGE_ME_PROJECT_ID", project_id)
     text = text.replace("1970-01-01T00:00:00Z", created_at)
-    if template.name in {"version-manifest.template.yaml", "experiment-summary.template.md"}:
+    if template.name == "version-manifest.template.yaml":
         text = text.replace("CHANGE_ME_VERSION_ID", "baseline")
     return text
 
@@ -106,11 +107,13 @@ def initialize(destination: Path, project_id: str, created_at: str) -> list[str]
         sys.dont_write_bytecode = True
         try:
             from validate_search_graph import load_yaml_subset, validate_graph
+            from validate_workspace import validate_workspace
         finally:
             sys.dont_write_bytecode = previous_dont_write_bytecode
             sys.path.pop(0)
         graph_path = staging / "search/search-graph.yaml"
         validation_errors = validate_graph(load_yaml_subset(graph_path), staging)
+        validation_errors.extend(validate_workspace(staging))
         if validation_errors:
             formatted = "\n".join(f"- {item}" for item in validation_errors)
             raise RuntimeError(f"generated search graph failed validation:\n{formatted}")
@@ -143,9 +146,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         "next_steps": [
             "Resolve each CHANGE_ME in baseline/baseline-config.yaml by filling, removing, or marking it not_applicable with the user.",
             "Ask the user to define correctness and performance validation rules.",
-            "Use search/search-graph.yaml to record whichever experiments are useful.",
-            "Create candidates/<candidate-id>/ only when there is a report or evidence to retain; keep implementation source in its normal worktree.",
-            "Store profiler captures below the corresponding candidate and write reusable notes to experience/<version-id>/experience.md.",
+            "Use search/search-graph.yaml only for search topology and workflow state.",
+            "Create candidate, version, experiment, and decision records from their assets; do not copy facts between owners.",
+            "Store profiler captures below the corresponding candidate, reference them from experiment records, and keep reusable interpretation in experience/<version-id>/experience.md.",
         ],
     }
     if args.json:

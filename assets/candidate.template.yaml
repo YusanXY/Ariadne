@@ -1,0 +1,26 @@
+schema_version: "1.0"
+record_kind: "candidate"
+project_id: "CHANGE_ME_PROJECT_ID"
+candidate_id: "CHANGE_ME_CANDIDATE_ID"
+created_at: "1970-01-01T00:00:00Z"
+title: "CHANGE_ME_SHORT_TITLE"
+
+# This record owns the optimization intent. Do not copy measurements, source
+# commits, profiler paths, or promotion decisions into it.
+hypothesis:
+  statement: "CHANGE_ME_FALSIFIABLE_STATEMENT"
+  expected_observables: []
+  falsifiers: []
+
+change:
+  summary: "CHANGE_ME_PROPOSED_CHANGE"
+  affected_boundaries: []
+  explicit_non_goals: []
+  risk_notes: []
+
+search:
+  lenses: []
+  tags: []
+
+notes: null
+extensions: {}

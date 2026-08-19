@@ -1,10 +1,11 @@
-# 轻量搜索记录格式
+# Lightweight search topology format
 
-本格式只帮助记录“想试什么、实际改了什么、结果在哪里、得到什么结论”。它不是优化调度器、状态机或晋级策略。候选数量、阶段顺序、正确性门槛、性能轮数、是否采集 profiler，以及版本接受条件均由用户为当前项目定义。
+The search graph is a navigation and workflow record, not an experiment result
+store, scheduler, state machine, or promotion policy. Read
+`09-record-ownership.md` before adding fields that may belong to another
+record type.
 
-## 初始化
-
-在 Skill 根目录运行：
+## Initialization
 
 ```text
 <python> scripts/init_optimization_workspace.py /path/to/run \
@@ -12,110 +13,79 @@
   --created-at 2026-08-18T12:00:00Z
 ```
 
-目的目录必须不存在。初始化器先在同级临时目录生成和检查文件，再原子移动到目的目录；不会覆盖已有实验。
+The initializer creates the baseline contract, baseline version manifest,
+search graph, and empty directories without overwriting an existing workspace.
 
-```text
-<run>/
-├── baseline/
-│   ├── baseline-config.yaml
-│   └── logs/
-├── search/
-│   ├── search-graph.yaml
-│   └── snapshots/
-├── candidates/<candidate-id>/
-│   ├── candidate-report.md
-│   └── profiles/
-│       ├── nsys/<capture-id>/
-│       └── ncu/<capture-id>/
-├── versions/<version-id>/version-manifest.yaml
-├── results/<version-id>/
-└── experience/<version-id>/experience.md
+## Search graph v2
+
+The top-level fields are:
+
+- `schema_version`: `"2.0"` for the ownership-separated graph.
+- `record_kind`: `"search_graph"`.
+- `project_id` and `updated_at`.
+- `baseline`: paths to the baseline contract and baseline version manifest.
+- `stages`: optional project-defined labels.
+- `rounds`: zero or more groups of candidate nodes.
+
+A candidate node may contain:
+
+```yaml
+- id: candidate-example
+  record: candidates/candidate-example/candidate.yaml
+  parent_candidate_ids: []
+  implementation_order: 0
+  state: proposed
 ```
 
-这是一种建议目录布局。初始化器只创建已知的 baseline、search、初始 version/result 文件和轻量根目录；在真实的 candidate、capture 或后续 version 出现前，不生成占位子目录。
+The node owns topology, optional implementation order, and workflow state. The
+referenced candidate record owns the title, hypothesis, proposed change, scope,
+and risks. Version manifests, experiments, decisions, and experience records
+refer to candidate IDs without embedding their contents in the graph.
 
-`candidates/` 是实验记录和证据索引，不是实现源码副本。可从 `assets/candidate-report.template.md` 开始，在 `candidate-report.md` 中记录 commit、branch、patch、worktree 或 build identity；实际代码仍留在正常开发目录。NSys/NCU 证据放在产生它的 candidate 下，使 report 能直接链接到精确的 capture。
+Candidate count, stage order, workflow state vocabulary, and implementation
+order remain project choices. The graph may have no active candidate.
 
-`experience/<version-id>/experience.md` 以被测实现版本为索引。可从 `assets/version-experience.template.md` 开始，列出构成该 version 的 candidate report，并链接对应的 `candidates/<candidate-id>/profiles/nsys/<capture-id>/` 或 `candidates/<candidate-id>/profiles/ncu/<capture-id>/` 证据。动态实验、二进制 profile 和日志放在运行目录中，不写进 Skill 的静态 `references/`。
+## Safe YAML subset
 
-## 搜索记录
+The validator accepts a deterministic subset:
 
-`search/search-graph.yaml` 的模板字段如下：
+- two-space-indented mappings and sequences;
+- JSON-compatible double-quoted strings and YAML single-quoted strings;
+- ordinary plain scalars and strict JSON flow collections;
+- no tabs, duplicate keys, aliases, anchors, tags, merge keys, block scalars,
+  or multi-document markers.
 
-- `schema_version`、`project_id`、`updated_at`：记录格式和项目标识。
-- `baseline`：baseline 配置、版本 manifest、结果和 artifact 的相对路径。
-- `stages`：可选的自由标签。模板给出 `boundary-localization` 和 `fused-operator-tuning` 两个例子，但可删除、重命名、重排、重复或扩展，也可以直接从任意阶段开始。
-- `rounds`：实验记录列表。可以为空，也可以按项目需要添加任意数量的 round。
-- `candidates`：某个 round 下的想法列表。不规定数量；草拟 round 可以为空，单候选或多候选都有效。
+In block context, a colon is a mapping delimiter only when followed by
+whitespace or end-of-line. URI and digest scalars such as `https://...` and
+`sha256:...` therefore remain strings. In single-quoted strings, `''` encodes
+one quote and backslashes remain literal.
 
-候选模板提供以下轻量字段：
+## Validator scope
 
-- `id`、`title`、`hypothesis`；
-- 可选 `report`，指向 `candidates/<candidate-id>/candidate-report.md`；
-- 可选 `implementation_order`，用于需要时记录实际实施顺序；
-- `changes`；
-- `validation_plan`，填写用户为当前实验批准的验证方式；
-- 自由文本 `state`；
-- `result.metrics`、`result.artifacts` 和 `result.conclusion`；`result.artifacts` 可链接 candidate 子目录内的精确 capture；
-- 可选 `result.experience`，指向 `experience/<version-id>/experience.md`；
-- `notes`。
-
-这些字段可以扩展。不要求唯一活跃候选、候选评分、时间额度、固定状态枚举、阶段祖先、阶段迁移、profile 证据或接受门槛。Validator 不根据结果替用户接受或拒绝版本。
-
-如果记录了 `implementation_order`，其值需为非负整数且在当前搜索记录中唯一。这样可以复原实际顺序；不需要顺序时直接省略该字段。
-
-## 验证协议由用户定义
-
-Skill 只提供 baseline 和实验结果模板。开始测量前，应向用户确认并写入项目配置：
-
-- 正确性比较对象、输入集、容差和通过条件；
-- 性能 workload、warmup、轮数、统计量和噪声处理；
-- 是否及何时采集 NSys、NCU 或其他证据；
-- 接受、拒绝或继续迭代的判据。
-
-不要把模板中的示例值当作默认要求，也不要让搜索图 Validator 代替这些项目决策。
-
-## 安全 YAML 与基本检查
-
-Validator 只做低成本的记录完整性检查：
-
-- 两空格缩进，禁止 tab；
-- 拒绝重复 key、alias、anchor、tag、merge key、block scalar 和多文档标记；
-- 检查顶层基本类型；
-- 检查 stage、round 和 candidate ID 不重复；
-- 检查可选 `sequence`、`implementation_order` 的类型和唯一性；
-- 只检查核心模板明确声明的路径位置：`baseline.config`、`baseline.manifest`、`baseline.results`、`baseline.artifacts`、`candidate.report`、`candidate.result.artifacts`、`candidate.result.experience`，以及 artifact mapping 中显式的 `path`；这些值必须是使用 `/` 的安全相对路径，不能包含绝对路径、驱动器号、反斜线或 `..`。
-
-扩展字段完全自由。比如用户自定义的 `validation.results`、`validation.report` 或其他同名字段不会被猜测为文件路径，也不会触发路径或存在性检查。若扩展数据需要路径安全检查，应把路径登记到上述 artifact 位置，或由项目自己的 Validator 处理。
-
-运行基本检查：
+The validator checks serialization safety, basic graph structure, unique IDs,
+optional ordering, and declared core paths. It does not choose candidates,
+validation thresholds, profiler scope, or promotion decisions.
 
 ```text
 <python> scripts/validate_search_graph.py \
   <run>/search/search-graph.yaml \
-  --workspace-root <run>
+  --workspace-root <run> \
+  --check-paths-exist
 ```
 
-只有确实希望同时检查记录中的文件已经存在时才加：
+The optional `--previous` check detects removed round/candidate IDs and rewritten
+explicit history prefixes. It remains an audit aid rather than a state machine.
 
-```text
---check-paths-exist
-```
+## Migration from graph v1
 
-`--workspace-root` 本身不会强迫每个计划中的 artifact 已经生成。
+For each embedded candidate:
 
-## 可选的历史防误删检查
+1. Move hypothesis and proposed change to `candidates/<id>/candidate.yaml`.
+2. Move implementation identity to a version manifest.
+3. Move measurements and artifact references to one or more experiment records.
+4. Move acceptance or rejection reasoning to a decision record.
+5. Leave only the candidate ID, record path, parent IDs, optional order, and
+   workflow state in the search graph.
 
-快照和 append-only 检查也是可选工具，不是强制工作流：
-
-```text
-<python> scripts/validate_search_graph.py \
-  <run>/search/search-graph.yaml \
-  --previous <run>/search/snapshots/previous.yaml
-```
-
-该模式只检查旧 round/candidate ID 没有被删除，以及显式 `history` 列表仍以前一版为前缀。其他字段允许修订；它不检查状态迁移、阶段顺序、候选选择或晋级策略。
-
-## 建议的最小记录动作
-
-实现一次实验时，保留候选 ID、源码指纹、对应版本、用户定义的验证结果、精确 profile 路径以及一句结论即可。将可复用结论写入对应 version 的 experience 文档，并反链 candidate report 和 capture。正收益和负收益都可按相同格式记录。是否继续、何时 profile、何时切换候选，由 Agent 结合用户协议和当前证据判断，而不是由此 schema 限制。
+Do not preserve duplicate machine-readable metrics merely for compatibility;
+keep the old graph as a snapshot when historical reconstruction matters.

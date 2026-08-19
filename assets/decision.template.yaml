@@ -1,0 +1,18 @@
+schema_version: "1.0"
+record_kind: "decision"
+project_id: "CHANGE_ME_PROJECT_ID"
+decision_id: "CHANGE_ME_DECISION_ID"
+candidate_id: "CHANGE_ME_CANDIDATE_ID"
+decided_at: "1970-01-01T00:00:00Z"
+
+# This record owns the project decision. It references evidence by experiment
+# ID instead of copying metrics or profiler paths.
+evidence:
+  experiment_ids: []
+
+decision:
+  outcome: "CHANGE_ME_PROJECT_DEFINED_OUTCOME"
+  reason: "CHANGE_ME_REASON"
+  next_actions: []
+
+extensions: {}

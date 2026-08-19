@@ -4,15 +4,16 @@ Use this reference as a set of heuristics, not as a scheduler or state machine. 
 
 ## Keep a small explicit record
 
-Initialize the project workspace with `scripts/init_optimization_workspace.py` and use `search/search-graph.yaml` to record the search. It may contain one candidate or many, and it may have no currently selected candidate.
+Initialize the project workspace with `scripts/init_optimization_workspace.py` and use `search/search-graph.yaml` to record candidate topology and workflow state. It may contain one candidate or many, and it may have no currently selected candidate.
 
-For each idea worth retaining, record whichever fields help another agent answer:
+For each idea worth retaining, keep each fact in its canonical owner:
 
-- What change was considered, and why might it affect the endpoint?
-- Was it inspected, implemented, measured, deferred, superseded, or abandoned?
-- Which source parent, workload, commands, and artifacts belong to it?
-- What did correctness, endpoint measurements, NSys, or NCU show?
-- What interpretation or follow-up idea came from it?
+- candidate YAML: what change was considered and why it might affect the endpoint;
+- search graph: candidate relationships and project-defined workflow state;
+- version manifest: the exact source/build implementation that was tested;
+- experiment YAML: workload, commands, observations, and evidence artifacts;
+- decision YAML: accept, reject, retain, defer, or other project-defined outcome;
+- experience Markdown: reusable interpretation and follow-up ideas.
 
 Do not require candidate ranking, priority, scores, fixed counts, implementation order, time budgets, or a single active candidate. Several ideas may be investigated together when their interaction is the hypothesis; independent worktrees may explore alternatives concurrently. Keep unrelated changes separate when causal attribution matters.
 
@@ -27,7 +28,8 @@ A compact loop is usually enough:
 3. Implement or instrument the smallest useful change, or combine changes when the interaction itself is under study.
 4. Run the cheapest user-approved correctness/performance check that answers the question.
 5. Collect NSys or NCU when it will distinguish plausible causes.
-6. Record the outcome and choose the next action from the new evidence.
+6. Record the observation in a new experiment; create a decision record only
+   when the project makes a decision, then choose the next action.
 
 Favor short feedback cycles. Do not remain on one implementation merely because it already consumed effort, but do not impose a fixed number of variants or attempts. Broad fusion can temporarily regress; investigate whether the wider boundary exposes recoverable launch, layout, occupancy, synchronization, or communication costs before reverting.
 
@@ -85,14 +87,13 @@ Keep evidence proportional to the claim. A build failure may need only the patch
 Positive, neutral, and negative outcomes can all be useful. A concise experience note may include:
 
 ```text
-hypothesis and affected boundary
-source parent and workload
-implementation or instrumentation
-correctness and endpoint observation
-profile evidence, if collected
+candidate, version, experiment, and decision IDs
+reusable observation or lesson
 interpretation and alternatives
-decision or unresolved question
-artifact locations
+applicability and cautions
 ```
+
+Follow the IDs to obtain the canonical hypothesis, implementation, measurements,
+and artifact paths. Do not make the experience note a second structured owner.
 
 Use `references/04-profile-evidence-guide.md`, `05-optimization-patterns.md`, `06-negative-results.md`, and `evidence-catalog.yaml` as an external hypothesis library. Revalidate historical lessons on the current workload rather than copying their speedups.

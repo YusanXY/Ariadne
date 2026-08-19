@@ -85,6 +85,8 @@ decision under the user-selected rule
 artifact locations or hashes requested by the user
 ```
 
-Use `assets/version-manifest.template.yaml` and
-`assets/experiment-summary.template.md` as lightweight recording forms. They
-provide storage fields only; they do not impose a validation protocol.
+Use `assets/version-manifest.template.yaml` for implementation identity and
+`assets/experiment.template.yaml` for the contract snapshot, observations, raw
+artifacts, and statistics. If the evidence produces a project decision, record
+it separately with `assets/decision.template.yaml`. These forms do not impose a
+validation protocol.

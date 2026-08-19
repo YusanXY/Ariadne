@@ -1,69 +1,25 @@
 schema_version: "1.0"
+record_kind: "version"
 project_id: "CHANGE_ME_PROJECT_ID"
 version_id: "CHANGE_ME_VERSION_ID"
-stage: "CHANGE_ME_STAGE_OR_SEARCH_LENS"
-state: "draft"
 created_at: "1970-01-01T00:00:00Z"
 
+# This manifest owns implementation identity only. Candidate intent,
+# measurements, profiler evidence, and promotion decisions live elsewhere.
 implementation:
-  # Keep source code in its normal repository or worktree. This manifest only
-  # records how to locate the exact implementation used by this version.
   repository: "CHANGE_ME_REPOSITORY_URL_OR_LOCAL_PATH"
   worktree: "CHANGE_ME_SOURCE_WORKTREE_OR_NOT_APPLICABLE"
   branch_or_tag: "CHANGE_ME_BRANCH_TAG_OR_NOT_APPLICABLE"
   commit: "CHANGE_ME_IMMUTABLE_COMMIT"
   dirty: false
-  # Optional entries use path plus sha256; the patch may live outside candidates/.
   patch_artifacts: []
   build_identity: "CHANGE_ME_BUILD_ID_DIGEST_OR_ARTIFACT_PATH"
 
-lineage:
-  parent_versions: []
-
-# A version may contain no candidate (for example, a baseline), one candidate,
-# or several interacting candidates. Each optional record can use this shape:
-# - candidate_id: candidate-example
-#   report: candidates/candidate-example/candidate-report.md
-#   commands: []
-#   logs: []
-#   profiles:
-#     nsys: []
-#     ncu: []
-# Reports and profiles remain under their corresponding candidate directory.
-candidate_records: []
-
-experience:
-  report: "experience/CHANGE_ME_VERSION_ID/experience.md"
-  candidate_ids: []
-  profile_paths: []
-
-contract:
+runtime_contract:
   baseline_config: "baseline/baseline-config.yaml"
   workload_fingerprint: "CHANGE_ME_SHA256"
   launch_command: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
   backend_identity_evidence: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
   fallback_policy: "CHANGE_ME"
 
-correctness:
-  status: "not_run"
-  contract_snapshot: "CHANGE_ME_PATH_OR_NOT_APPLICABLE"
-  oracle: "CHANGE_ME_REFERENCE_OR_ORACLE"
-  metrics: {}
-  invalid_runs: []
-  report: null
-
-performance:
-  status: "not_run"
-  contract_snapshot: "CHANGE_ME_PATH_OR_NOT_APPLICABLE"
-  primary_metric: "CHANGE_ME_METRIC_AND_UNITS"
-  timing_boundary: "CHANGE_ME"
-  raw_samples: []
-  statistics: {}
-  invalid_runs: []
-  report: null
-
-decision:
-  outcome: "pending"
-  reason: null
-  decided_at: null
-  promoted_branch_or_tag: null
+extensions: {}

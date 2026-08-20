@@ -1,0 +1,55 @@
+schema_version: "0.1"
+record_kind: "backend_lowering_task"
+project_id: "CHANGE_ME_PROJECT_ID"
+task_id: "CHANGE_ME_TASK_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# The Main Agent owns this immutable semantic authorization. A Lowering Agent
+# may implement or tune within it, but may not silently rewrite target IR.
+handoff:
+  requested_by_role: "main_agent"
+  assigned_role: "lowering_agent"
+
+frontend_contract:
+  target_ir_id: "CHANGE_ME_TARGET_IR_ID"
+  target_ir_digest: "CHANGE_ME_SHA256"
+  operation_ids: []
+  external_dependency_ids: []
+  recipe:
+    recipe_id: "CHANGE_ME_RECIPE_ID"
+    recipe_version: "CHANGE_ME_RECIPE_VERSION"
+  backend_obligation_ids: []
+
+backend_contract:
+  target_profile_id: "CHANGE_ME_TARGET_PROFILE_ID"
+  framework_contract_id: "CHANGE_ME_FRAMEWORK_CONTRACT_ID"
+  runtime_modes: []
+
+semantic_boundary:
+  inputs: []
+  outputs: []
+  dependency_tokens: []
+  buffer_and_memory_effects: []
+  placement_and_progress_constraints: []
+
+delegation:
+  allowed_freedom: []
+  forbidden_changes:
+    - "Do not change target-visible dependencies or readiness scopes."
+    - "Do not add Host synchronization unless the task explicitly permits it."
+    - "Do not silently fall back for an unsupported mode."
+
+required_validation:
+  static: []
+  differential: []
+  runtime: []
+  endpoint: []
+  independent_review: []
+
+required_deliverables:
+  - "lowering_plan"
+  - "lowering_result"
+  - "realized_ir_and_source_map_when_lowered"
+  - "explicit_blocker_or_change_request_when_not_lowered"
+
+extensions: {}

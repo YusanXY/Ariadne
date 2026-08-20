@@ -1,0 +1,34 @@
+schema_version: "0.1"
+record_kind: "backend_target_profile"
+project_id: "CHANGE_ME_PROJECT_ID"
+target_profile_id: "CHANGE_ME_TARGET_PROFILE_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# This record owns detected hardware and compiler-target facts. It does not own
+# workload measurements, lowering choices, or claims that a kernel is correct.
+identity:
+  vendor: "CHANGE_ME_VENDOR"
+  product_family: "CHANGE_ME_PRODUCT_FAMILY"
+  detected_device_name: "CHANGE_ME_DETECTED_NAME"
+  architecture: "CHANGE_ME_DETECTED_COMPILER_TARGET"
+  device_count: "CHANGE_ME_COUNT_OR_SYMBOLIC"
+
+software:
+  driver: "CHANGE_ME_DRIVER_VERSION"
+  toolkit: "CHANGE_ME_TOOLKIT_VERSION"
+  compiler:
+    name: "CHANGE_ME_COMPILER"
+    version: "CHANGE_ME_COMPILER_VERSION"
+    target: "CHANGE_ME_EXACT_CODEGEN_TARGET"
+
+capabilities:
+  instruction_targets: []
+  cluster_launch: "CHANGE_ME_SUPPORTED_UNSUPPORTED_OR_UNKNOWN"
+  memory_constraints: []
+  communication_constraints: []
+
+reproducibility:
+  detection_commands: []
+  evidence_artifacts: []
+
+extensions: {}

@@ -1,0 +1,61 @@
+schema_version: "0.1"
+record_kind: "backend_kernel_capsule"
+project_id: "CHANGE_ME_PROJECT_ID"
+capsule_id: "CHANGE_ME_CAPSULE_ID"
+capsule_version: "0.1.0"
+created_at: "1970-01-01T00:00:00Z"
+supersedes: null
+
+# A Capsule owns one bounded device implementation and its ABI/artifact
+# identity. Whole-backend source identity remains in a Version manifest.
+identity:
+  name: "CHANGE_ME_CAPSULE_NAME"
+  maturity: "draft"
+  target_profile_id: "CHANGE_ME_TARGET_PROFILE_ID"
+
+semantic_contract:
+  ir_slice_signature: "CHANGE_ME_STABLE_SIGNATURE"
+  operation_families: []
+  memory_effects: []
+  dependency_and_sync_effects: []
+  numerical_contract: []
+
+abi:
+  version: "0.1.0"
+  inputs: []
+  outputs: []
+  parameters: []
+  alignment_requirements: []
+
+support_envelope:
+  dtypes: []
+  shapes: []
+  layouts: []
+  rank_counts: []
+  unsupported_conditions: []
+
+implementation:
+  language: "CHANGE_ME_PTX_CUDA_CUTLASS_TILELANG_OR_OTHER"
+  source_artifacts:
+    - path: "CHANGE_ME_SOURCE_ARTIFACT"
+      sha256: "CHANGE_ME_SHA256"
+  compiled_artifacts:
+    - path: "CHANGE_ME_CUBIN_OR_BINARY_ARTIFACT"
+      sha256: "CHANGE_ME_SHA256"
+  disassembly_artifacts:
+    - path: "CHANGE_ME_DISASSEMBLY_ARTIFACT"
+      sha256: "CHANGE_ME_SHA256"
+  integration_version_id: "CHANGE_ME_VERSION_ID_OR_NOT_APPLICABLE"
+
+launch_contract:
+  grid: "CHANGE_ME_STATIC_OR_DYNAMIC_RULE"
+  block: "CHANGE_ME_STATIC_OR_DYNAMIC_RULE"
+  cluster: "CHANGE_ME_OR_NOT_APPLICABLE"
+  dynamic_shared_memory: "CHANGE_ME_BYTES_OR_RULE"
+  stream_semantics: []
+
+validation:
+  experiment_ids: []
+  negative_cases: []
+
+extensions: {}

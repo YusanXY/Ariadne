@@ -12,6 +12,12 @@ observations, or reusable experience entries.
 | Primitive Pass | one deterministic IR action and its proof contract | search policy or historical speedup |
 | Agentic Recipe | applicability, complete rationale, ordered Pass pipeline, missing capabilities, and backend obligations | experiment results or promotion decision |
 | Experience entry | one reusable conclusion, applicability, cautions, and canonical record references | raw measurements, profiler paths, or implementation identity |
+| Lowering Task | frozen target-IR slice, semantic boundary, delegated freedom, and forbidden changes | backend choices or measurements |
+| Lowering Plan | backend partition, provider, ABI, resources, and schedule for one Task | target semantics or measured outcomes |
+| Lowering Pattern | deterministic target-to-backend rule and proof contract | search policy or historical speedup |
+| Kernel Capsule | one bounded device implementation, support envelope, ABI, launch, and artifact identity | whole-backend identity or endpoint decision |
+| Lowering Result | realization status and canonical references | raw evidence or performance promotion |
+| Tuning Session/Attempt | frozen implementation search scope / one evidence-linked iteration | target-IR mutation / raw measurements |
 | Search graph | current candidate topology and workflow state | any of the facts above |
 
 ## Primitive Pass contract
@@ -157,3 +163,8 @@ placeholders and requires evidence-bearing observations and conclusions,
 complete Primitive/Recipe contracts, ordered target-IR Pass provenance, and
 closed realization links. It validates the record model, not arbitrary backend
 equivalence, runtime safety, numerical correctness, or performance.
+
+Backend lowering records use their own validator and schema. Read
+`references/13-backend-lowering-protocol.md` and
+`references/14-backend-tuning-loop.md`; do not add framework, hardware, kernel,
+or tuning fields to Primitive or Recipe records merely to avoid a Backend Task.

@@ -9,6 +9,7 @@ Ariadne is a lightweight, evidence-driven Codex Skill for end-to-end GPU inferen
 - Lightweight project records with separate owners for contracts, candidate intent, implementation identity, observations, decisions, search topology, and reusable experience.
 - A C3 Runtime Execution Graph IR specification for multi-rank Host/GPU execution, typed readiness, ownership, hierarchy, and backend-independent target graphs.
 - Self-evolving compiler records: strict Primitive Passes, Agentic Recipes with embedded Pass pipelines, IR observations, backend realization obligations, and one-conclusion experience entries.
+- A loosely coupled backend protocol: detected Target Profiles, versioned Framework Contracts, Main-Agent Lowering Tasks, child-Agent Plans/Results, deterministic Patterns, bounded Kernel Capsules, and evidence-linked tuning Sessions/Attempts.
 - Two reusable search lenses:
   - operator-boundary expansion, GPU-side control localization, and communication restructuring;
   - MFU/SOL analysis and internal tuning of the resulting fused operators.
@@ -52,6 +53,12 @@ its Primitive pipeline. A missing Primitive is an explicit development task.
 Target IR can guide new backend implementation, but remains distinct from
 realized and validated IR.
 
+For delegated backend work, the Main Agent freezes a Lowering Task and a child
+Lowering Agent creates a Plan, implementation, and Result. Tune only through a
+Session that freezes target semantics. Backend records reference frontend IR,
+Recipe, Version, and Experiment IDs without adding framework details to those
+schemas.
+
 Validate the lightweight search record with:
 
 ```bash
@@ -78,6 +85,13 @@ python scripts/validate_workspace.py <optimization-root> --strict
 Strict validation proves record completeness and linkage, not backend runtime
 correctness or performance.
 
+Validate backend lowering and tuning records independently:
+
+```bash
+python scripts/validate_backend_workspace.py <optimization-root>
+python scripts/validate_backend_workspace.py <optimization-root> --strict
+```
+
 Create one IR/compiler record without overwriting existing work:
 
 ```bash
@@ -86,6 +100,20 @@ python scripts/scaffold_compiler_record.py <optimization-root> observation <obse
 python scripts/scaffold_compiler_record.py <optimization-root> primitive <primitive-id> --version 0.1.0
 python scripts/scaffold_compiler_record.py <optimization-root> recipe <recipe-id> --version 0.1.0
 python scripts/scaffold_compiler_record.py <optimization-root> experience <experience-id>
+```
+
+Create backend records without overwriting previous attempts:
+
+```bash
+python scripts/scaffold_backend_record.py <optimization-root> target <target-profile-id>
+python scripts/scaffold_backend_record.py <optimization-root> framework <framework-contract-id>
+python scripts/scaffold_backend_record.py <optimization-root> pattern <pattern-id> --version 0.1.0
+python scripts/scaffold_backend_record.py <optimization-root> capsule <capsule-id> --version 0.1.0
+python scripts/scaffold_backend_record.py <optimization-root> task <task-id>
+python scripts/scaffold_backend_record.py <optimization-root> plan <plan-id>
+python scripts/scaffold_backend_record.py <optimization-root> result <result-id>
+python scripts/scaffold_backend_record.py <optimization-root> tuning-session <session-id>
+python scripts/scaffold_backend_record.py <optimization-root> tuning-attempt <attempt-id> --session-id <session-id>
 ```
 
 ## Project record layout
@@ -116,6 +144,17 @@ python scripts/scaffold_compiler_record.py <optimization-root> experience <exper
 ├── observations/<observation-id>/observation.yaml
 ├── primitives/<primitive-id>/<version>/primitive.yaml
 ├── recipes/<recipe-id>/<version>/recipe.yaml
+├── backend/
+│   ├── targets/<target-profile-id>/target-profile.yaml
+│   ├── frameworks/<framework-contract-id>/framework-contract.yaml
+│   ├── patterns/<pattern-id>/<version>/pattern.yaml
+│   ├── capsules/<capsule-id>/<version>/capsule.yaml
+│   ├── tasks/<task-id>/task.yaml
+│   ├── plans/<plan-id>/plan.yaml
+│   ├── results/<result-id>/result.yaml
+│   └── tuning/<session-id>/
+│       ├── session.yaml
+│       └── attempts/<attempt-id>/attempt.yaml
 ├── results/
 │   └── <derived human-facing views>/
 └── experience/
@@ -131,6 +170,7 @@ python scripts/scaffold_compiler_record.py <optimization-root> experience <exper
 - `SKILL.md`: core workflow and instructions for the agent.
 - `assets/`: baseline, candidate, version, experiment, decision, search, and experience templates.
 - `scripts/`: deterministic workspace and compiler-record scaffolding, search-record validation, and ownership/reference validation.
+- `scripts/validate_backend_workspace.py` and `scripts/scaffold_backend_record.py`: independent backend handoff/tuning validation and scaffolding.
 - `tests/`: parser semantic regressions and linked-record ownership checks.
 - `references/`: framework readiness, validation, search, profiling, optimization patterns, negative results, and the static evidence catalog.
 

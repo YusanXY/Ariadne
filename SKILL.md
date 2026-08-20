@@ -15,9 +15,12 @@ Optimize the user-defined serving workload. Keep the workflow lightweight: provi
 4. Translate the relevant observed execution into C3 Runtime Execution Graph IR before proposing an IR-driven optimization. Correlate source, NSys, or NCU evidence to stable IR operation IDs through observation records; preserve unknown semantics instead of inventing detail.
 5. Retrieve an Agentic Recipe from the observations and current IR. A Recipe owns its complete rationale, applicability, ordered Primitive Pass pipeline, missing Pass declarations, and backend obligations. When no Recipe fits, create a specialized Recipe first; generalize it later only when useful.
 6. Execute available Primitive Passes to produce target IR. If a step is missing, define and independently review the strict action contract, implement and test it, then update the Recipe step. Target IR may exceed current backend capability; use it to guide backend changes and track realization separately from IR transformation.
-7. Use `search/search-graph.yaml` for candidate topology and workflow state. Keep candidate intent, IR, observations, Recipe/Primitive definitions, implementation identity, measurements, decisions, and conclusions in their respective canonical records. Do not require ranking, scoring, priority, a fixed candidate count, or one active candidate.
-8. Iterate quickly. Make a focused change, run the cheapest user-approved check that can answer the current question, record the result, and move on when further work is unlikely to teach enough. Do not impose a fixed attempt budget.
-9. Preserve useful positive, neutral, and negative evidence. Store raw profiler reports when collected and write one reusable conclusion per experience entry, citing canonical IDs rather than copying evidence. Evidence preservation is guidance, not a gate that blocks the next experiment.
+7. For delegated backend work, freeze a Lowering Task containing the target IR digest and slice, observable boundary, exact Recipe obligations, Target Profile, Framework Contract, allowed implementation freedom, forbidden semantic changes, and required validation. The Main Agent owns this authorization; a Lowering Agent may not silently edit target semantics.
+8. Have the Lowering Agent create a lightweight Plan that assigns every Task operation to a fail-closed Pattern, Kernel Capsule, external runtime/library, adapter, or explicit missing capability. Return a Result with realized IR and source mapping, a blocker, a target-IR change request, or a contract ambiguity. Keep this backend protocol independent of frontend schema details beyond stable references.
+9. Tune only within a Session that freezes target semantics and declares implementation-level search dimensions. Create a new Attempt for each bounded hypothesis, cite canonical Experiments instead of copying measurements, and route semantic changes back to the Main Agent. Separate lowering certification from performance selection.
+10. Use `search/search-graph.yaml` for candidate topology and workflow state. Keep candidate intent, IR, observations, Recipe/Primitive definitions, backend handoff/realization records, implementation identity, measurements, decisions, and conclusions in their respective canonical records. Do not require ranking, scoring, priority, a fixed candidate count, or one active candidate.
+11. Iterate quickly. Make a focused change, run the cheapest user-approved check that can answer the current question, record the result, and move on when further work is unlikely to teach enough. Do not impose a fixed attempt budget.
+12. Preserve useful positive, neutral, and negative evidence. Store raw profiler reports when collected and write one reusable conclusion per experience entry, citing canonical IDs rather than copying evidence. Evidence preservation is guidance, not a gate that blocks the next experiment.
 
 Do not treat measurements from different deployment or workload contracts as paired results. Do not silently fall back from an experimental backend when doing so would invalidate the comparison.
 
@@ -34,6 +37,8 @@ Do not treat measurements from different deployment or workload contracts as pai
 - Read [C3 Runtime Execution Graph IR](references/10-runtime-execution-graph-ir.md) before writing or transforming IR.
 - Read [agentic compiler components](references/11-agentic-compiler-components.md) before creating or changing Primitive Passes, Recipes, IR observations, or conclusion entries.
 - Read [self-evolution protocol](references/12-self-evolution-protocol.md) when model optimization requires a missing Primitive, an IR extension, or backend work driven by target IR.
+- Read [backend lowering protocol](references/13-backend-lowering-protocol.md) before delegating target-IR realization, defining a framework adapter, adding a Lowering Pattern, or creating a Kernel Capsule.
+- Read [backend tuning loop](references/14-backend-tuning-loop.md) before iterating on lowering choices or device implementation parameters.
 
 ## Start or resume a project
 
@@ -50,6 +55,8 @@ Fill `baseline/baseline-config.yaml` with the user. Remove or mark inapplicable 
 
 Use `scripts/validate_workspace.py <optimization-root>` after incremental record changes. Default mode permits `CHANGE_ME` drafts while checking structure, ownership, canonical paths, Recipe-to-Primitive resolution, lifecycle consistency, and cross-record references. Run `scripts/validate_workspace.py <optimization-root> --strict` before treating observations, compiler records, or conclusions as complete; strict mode also rejects unresolved placeholders and missing completion evidence. Neither mode proves CUDA semantics, backend correctness, experiment quality, or performance.
 
+When the project has backend records, also run `scripts/validate_backend_workspace.py <optimization-root>`. Its independent schema keeps framework and target details out of the frontend validator. Use `--strict` before accepting a Lowering Result or closing a Tuning Session.
+
 Create new IR/compiler records without overwriting existing records:
 
 ```text
@@ -58,6 +65,20 @@ Create new IR/compiler records without overwriting existing records:
 <python> scripts/scaffold_compiler_record.py <optimization-root> primitive <primitive-id> --version <semver>
 <python> scripts/scaffold_compiler_record.py <optimization-root> recipe <recipe-id> --version <semver>
 <python> scripts/scaffold_compiler_record.py <optimization-root> experience <experience-id>
+```
+
+Create backend records independently from frontend/compiler records:
+
+```text
+<python> scripts/scaffold_backend_record.py <optimization-root> target <target-profile-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> framework <framework-contract-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> pattern <pattern-id> --version <semver>
+<python> scripts/scaffold_backend_record.py <optimization-root> capsule <capsule-id> --version <semver>
+<python> scripts/scaffold_backend_record.py <optimization-root> task <task-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> plan <plan-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> result <result-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> tuning-session <session-id>
+<python> scripts/scaffold_backend_record.py <optimization-root> tuning-attempt <attempt-id> --session-id <session-id>
 ```
 
 When resuming, read the current baseline, search graph, relevant candidate and version records, experiment and decision records, and the most relevant candidate profiles before editing code. The graph need not have an active candidate.
@@ -89,6 +110,8 @@ Candidates may be added before or after investigation, explored sequentially or 
 Follow the ownership rules in `references/09-record-ownership.md`: candidate YAML owns the hypothesis and proposed change; version manifests own source/build identity; experiment YAML owns measurements and profiler evidence references; decision YAML owns accept, reject, retain, or inconclusive reasoning; experience Markdown owns reusable interpretation. Do not copy machine-readable facts into the search graph.
 
 For IR-driven work, keep the same separation: the Runtime IR owns execution structure; IR observations own evidence-to-operation correlation; Primitive records own deterministic rewrites; Recipe records own applicability and the ordered invocation plan; each experience entry owns one reusable conclusion. A valid target IR may require new backend work. Do not report it as realized until the modified backend is re-extracted, source-mapped to realized IR, and validated.
+
+For delegated realization, the Task owns semantic authorization, the Plan owns implementation partitioning, Patterns own deterministic lowering rules, Capsules own bounded device artifacts and ABI, Results own realization status and references, Sessions own frozen tuning scope, and Attempts own one evidence-linked tuning disposition. Measurements remain in Experiments and whole-backend source identity remains in Versions.
 
 Keep `candidates/<candidate-id>/` lightweight: start from `assets/candidate.template.yaml` and place only the canonical candidate record, commands, small logs or summaries, and candidate-local profiler captures there. Keep the implementation in its real source worktree; identify it in `versions/<version-id>/version-manifest.yaml` rather than copying the implementation into the candidate directory. When collecting profiler evidence, store it under `candidates/<candidate-id>/profiles/{nsys,ncu}/` and reference the exact capture from an experiment record.
 

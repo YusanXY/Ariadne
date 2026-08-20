@@ -1,0 +1,32 @@
+schema_version: "0.1"
+record_kind: "backend_lowering_result"
+project_id: "CHANGE_ME_PROJECT_ID"
+result_id: "CHANGE_ME_RESULT_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# Result status is about realization, not endpoint performance promotion.
+status: "CHANGE_ME_lowered_lowering_blocked_target_ir_change_requested_or_contract_ambiguous"
+task_id: "CHANGE_ME_TASK_ID"
+plan_id: "CHANGE_ME_PLAN_ID"
+frozen_input:
+  target_ir_id: "CHANGE_ME_TARGET_IR_ID"
+  target_ir_digest: "CHANGE_ME_SHA256"
+
+delivery:
+  version_id: "CHANGE_ME_VERSION_ID_OR_NOT_APPLICABLE"
+  realized_ir_id: "CHANGE_ME_REALIZED_IR_ID_OR_NOT_APPLICABLE"
+  capsule_references: []
+
+contract_checks:
+  target_to_realized_ir: "not_run"
+  source_map: "not_run"
+  unsupported_modes_fail_closed: "not_run"
+
+evidence:
+  experiment_ids: []
+  independent_review_artifacts: []
+
+blockers: []
+target_ir_change_requests: []
+contract_ambiguities: []
+extensions: {}

@@ -19,6 +19,15 @@ same commit, measurement, artifact path, or decision across several files.
 | `observations/<observation-id>/observation.yaml` | profiler/source correlation to IR anchors and diagnostic signatures | raw captures, measured values, or decisions |
 | `primitives/<primitive-id>/<version>/primitive.yaml` | deterministic match/rewrite contract, invariants, proof obligations, and implementation status | search policy, backend revision, or speedup |
 | `recipes/<recipe-id>/<version>/recipe.yaml` | applicability, complete rationale, ordered Primitive calls, missing steps, and backend obligations | measurements, implementation identity, or outcome |
+| `backend/targets/<target-profile-id>/target-profile.yaml` | detected hardware, driver/toolkit/compiler target, and target constraints | workload measurements or lowering choices |
+| `backend/frameworks/<framework-contract-id>/framework-contract.yaml` | pinned framework revision, adapter ABI/boundaries, lifecycle, mode matrix, and ownership split | backend implementation or performance |
+| `backend/patterns/<pattern-id>/<version>/pattern.yaml` | deterministic lowering match/reject rules, emitted ABI/effects, proof obligations, and tests | workload speedup or search policy |
+| `backend/capsules/<capsule-id>/<version>/capsule.yaml` | bounded device implementation ABI, support envelope, launch rules, and source/compiled artifact identity | whole-backend identity or endpoint decision |
+| `backend/tasks/<task-id>/task.yaml` | Main-Agent target-IR authorization, semantic boundary, delegation limits, and required validation | implementation choices or measurements |
+| `backend/plans/<plan-id>/plan.yaml` | per-operation backend partition/provider choices, resource lifecycle, and physical runtime plan | target semantics or measurements |
+| `backend/results/<result-id>/result.yaml` | lowering status and references to Version, realized IR, Capsules, Experiments, and review | copied evidence or endpoint promotion |
+| `backend/tuning/<session-id>/session.yaml` | frozen semantic/target/framework contract, implementation search dimensions, validation and stop policy | attempt measurements or outcomes |
+| `backend/tuning/<session-id>/attempts/<attempt-id>/attempt.yaml` | one implementation hypothesis/configuration, evidence references, bounded disposition, and next route | raw samples or profiler captures |
 | `experience/<experience-id>/experience.yaml` | retrieval index for one reusable conclusion and canonical record references | copied metrics, artifacts, or implementation identity |
 | `experience/<experience-id>/conclusion.md` | full explanation of that one conclusion | canonical measurements, paths, or decisions |
 
@@ -108,6 +117,29 @@ Before updating a fact, resolve its owner:
 
 Do not repair disagreement by copying one file into all other files. Identify
 the owner, correct it, and treat other occurrences as derived views.
+
+## Backend lowering and tuning records
+
+Backend records reference frontend/compiler records by stable ID without
+copying their contents. A Lowering Task pins a target IR digest and slice; a
+Plan may choose how to implement it but cannot redefine it. A Result links the
+implementation Version and realized IR or returns a blocker/change request.
+
+The baseline remains the user-approved measurement and deployment contract.
+Target Profiles and Framework Contracts own detected compiler-target and pinned
+adapter compatibility facts. Any shared identity fact is a cross-check, not a
+second authority: reconcile disagreement before opening a Tuning Session and
+include that check in its validation contract.
+
+Target Profiles are detected records; do not infer an architecture code from a
+marketing product name. Framework Contracts pin one exact integration surface
+and fail-closed policy. Patterns contain reusable deterministic translation;
+Capsules contain bounded generated or hand-written device implementations.
+
+Tuning Sessions freeze semantics and enumerate permitted implementation-level
+dimensions. Attempts cite Experiments for measurements and profiler evidence.
+An Attempt disposition is the local control decision for that tuning session;
+the project-level accept/reject decision remains in `decisions/`.
 
 ## Derived views
 

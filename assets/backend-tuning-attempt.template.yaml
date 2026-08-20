@@ -1,0 +1,35 @@
+schema_version: "0.1"
+record_kind: "backend_tuning_attempt"
+project_id: "CHANGE_ME_PROJECT_ID"
+session_id: "CHANGE_ME_SESSION_ID"
+attempt_id: "CHANGE_ME_ATTEMPT_ID"
+created_at: "1970-01-01T00:00:00Z"
+parent_attempt_ids: []
+
+# One Attempt records one bounded implementation hypothesis and its disposition.
+# Measurements remain canonical in the referenced Experiment records.
+change:
+  hypothesis: "CHANGE_ME_SINGLE_PRIMARY_HYPOTHESIS"
+  changed_dimensions: []
+  parameters: {}
+
+implementation:
+  plan_id: "CHANGE_ME_PLAN_ID"
+  capsule_references: []
+  version_id: "CHANGE_ME_VERSION_ID_OR_NOT_APPLICABLE"
+
+evidence:
+  experiment_ids: []
+
+evaluation:
+  stage: "proposed"
+  disposition: "pending"
+  failure_class: "none"
+  reason: "CHANGE_ME_CURRENT_INTERPRETATION"
+  next_action: "continue_tuning"
+
+escalation:
+  requested_target_ir_changes: []
+  contract_ambiguities: []
+
+extensions: {}

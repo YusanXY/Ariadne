@@ -80,6 +80,18 @@ version manifest, and validation in experiments. After implementation:
 Backend inability does not invalidate target IR, but it prevents the candidate
 from being called realized or complete.
 
+When a Lowering Agent performs this work, the Main Agent first creates a frozen
+Task as defined in `references/13-backend-lowering-protocol.md`. The child
+creates a Plan and returns a Result; it must escalate an IR change instead of
+editing target semantics. Use a versioned Target Profile and Framework Contract
+to keep hardware/framework details outside C3 IR and the Recipe.
+
+Tune alternative implementations only through the Session/Attempt loop in
+`references/14-backend-tuning-loop.md`. A Session freezes the Task digest and
+declares allowed dimensions. Tuning may create new Plans, Capsules, Versions,
+and Experiments, but a semantic change returns to steps 1-3 and creates new
+frontend records.
+
 ## 6. Validate in separate layers
 
 Keep these outcomes independent:
@@ -109,6 +121,9 @@ and provide the complete narrative required by the experience schema.
 Run `validate_workspace.py --strict` before treating the compiler records or
 experience entry as complete. This closes structural provenance gaps but does
 not replace the independent review or runtime experiments above.
+
+Run `validate_backend_workspace.py --strict` before accepting a Lowering Result
+or closing its Tuning Session. The two validators are intentionally separate.
 
 Retain accepted, rejected, neutral, invalid-runtime, and inconclusive lessons
 when they can change future decisions. Do not promote raw profiler observations

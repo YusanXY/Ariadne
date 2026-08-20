@@ -1,0 +1,48 @@
+schema_version: "0.1"
+record_kind: "backend_lowering_pattern"
+project_id: "CHANGE_ME_PROJECT_ID"
+pattern_id: "CHANGE_ME_PATTERN_ID"
+pattern_version: "0.1.0"
+created_at: "1970-01-01T00:00:00Z"
+supersedes: null
+
+# A Pattern owns one deterministic, fail-closed lowering contract. Historical
+# speedups and measurements remain in Experiment and Experience records.
+identity:
+  name: "CHANGE_ME_DISTINCTIVE_PATTERN_NAME"
+  summary: "CHANGE_ME_RETRIEVAL_SUMMARY"
+  maturity: "draft"
+  implementation_status: "contract_only"
+  output_kind: "CHANGE_ME_LIBRARY_CALL_RUNTIME_FRAGMENT_OR_KERNEL_CAPSULE"
+
+input_contract:
+  dialect: "c3-reir"
+  dialect_version: "0.1"
+  operation_families: []
+  match_conditions: []
+  reject_conditions: []
+
+applicability:
+  target_requirements: []
+  framework_requirements: []
+  shape_envelope: []
+
+lowering:
+  deterministic: true
+  entrypoint: "CHANGE_ME_OR_NOT_APPLICABLE"
+  emitted_abi: "CHANGE_ME_ABI_NAME_AND_VERSION"
+  effects: []
+  preserved_semantics: []
+  fail_closed_conditions: []
+
+proof_obligations:
+  static: []
+  differential: []
+  runtime: []
+
+tests:
+  positive: []
+  negative: []
+  composition: []
+
+extensions: {}

@@ -1,0 +1,44 @@
+schema_version: "0.1"
+record_kind: "backend_tuning_session"
+project_id: "CHANGE_ME_PROJECT_ID"
+session_id: "CHANGE_ME_SESSION_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# The Session freezes semantics and exposes only implementation-level search
+# dimensions. Attempts are separate records under this session directory.
+frozen_contract:
+  task_id: "CHANGE_ME_TASK_ID"
+  initial_plan_id: "CHANGE_ME_PLAN_ID"
+  target_ir_id: "CHANGE_ME_TARGET_IR_ID"
+  target_ir_digest: "CHANGE_ME_SHA256"
+  target_profile_id: "CHANGE_ME_TARGET_PROFILE_ID"
+  framework_contract_id: "CHANGE_ME_FRAMEWORK_CONTRACT_ID"
+
+search_space:
+  semantic_changes: "forbidden"
+  tunable_parameters:
+    - name: "CHANGE_ME_PARAMETER_NAME"
+      domain: "CHANGE_ME_FINITE_SET_RANGE_OR_GENERATOR"
+      rationale: "CHANGE_ME_WHY_THIS_CAN_AFFECT_THE_BOTTLENECK"
+  fixed_decisions: []
+  forbidden_changes: []
+
+validation_contract:
+  baseline_config: "baseline/baseline-config.yaml"
+  workload_fingerprint: "CHANGE_ME_SHA256"
+  required_checks_before_measurement: []
+  measurement_scope: "CHANGE_ME_USER_APPROVED_SCOPE"
+
+stopping_policy:
+  accepted_conditions: []
+  stop_conditions: []
+  no_fixed_attempt_budget: true
+
+# Closing a Session is explicit. A blocker may close it without a selected
+# Attempt; a selected Attempt must belong to this Session and be non-pending.
+lifecycle:
+  status: "open"
+  selected_attempt_id: "NOT_APPLICABLE"
+  closure_reason: "NOT_APPLICABLE"
+
+extensions: {}

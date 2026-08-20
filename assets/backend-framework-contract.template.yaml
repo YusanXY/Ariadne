@@ -1,0 +1,61 @@
+schema_version: "0.1"
+record_kind: "backend_framework_contract"
+project_id: "CHANGE_ME_PROJECT_ID"
+framework_contract_id: "CHANGE_ME_FRAMEWORK_CONTRACT_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# This record pins one framework integration surface. Backend implementations
+# consume this contract instead of depending on unbounded framework internals.
+framework:
+  name: "CHANGE_ME_FRAMEWORK_NAME"
+  version: "CHANGE_ME_FRAMEWORK_VERSION"
+  repository: "CHANGE_ME_REPOSITORY"
+  revision: "CHANGE_ME_IMMUTABLE_REVISION"
+
+adapter:
+  adapter_id: "CHANGE_ME_ADAPTER_ID"
+  abi_version: "0.1.0"
+  selection_path: "CHANGE_ME_EXPLICIT_BACKEND_SELECTION_PATH"
+  entrypoint: "CHANGE_ME_ADAPTER_ENTRYPOINT"
+  fallback_policy: "fail_closed"
+
+runtime_plugin_abi:
+  methods:
+    - "supports(context, ir_slice) -> support_or_reason"
+    - "create(static_resources, lowering_plan) -> handle"
+    - "enqueue(handle, tensor_views, metadata, stream) -> outputs_and_tokens"
+    - "destroy(handle)"
+  kernel_parameter_abi:
+    representation: "flat_pointers_shapes_strides_and_pod"
+    forbidden_framework_types: []
+
+# External runtime or library symbols are usable only when pinned here. This
+# keeps an "external" Plan provider inside the reviewed framework contract.
+external_symbols: []
+
+boundaries:
+  - boundary_id: "CHANGE_ME_BOUNDARY_ID"
+    scope: "CHANGE_ME_MOE_ATTENTION_COMMUNICATION_OR_LAYER_SCOPE"
+    source_anchors: []
+    input_contracts: []
+    output_contracts: []
+    dependency_contracts: []
+
+lifecycle:
+  create: []
+  enqueue: []
+  graph_capture_and_replay: []
+  destroy: []
+
+mode_matrix:
+  - mode: "CHANGE_ME_RUNTIME_MODE"
+    support: "unknown"
+    constraints: []
+
+ownership:
+  framework_owns: []
+  adapter_owns: []
+  backend_owns: []
+
+compatibility_checks: []
+extensions: {}

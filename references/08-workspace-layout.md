@@ -27,6 +27,17 @@ artifact directories that the project uses.
 ├── observations/<observation-id>/observation.yaml
 ├── primitives/<primitive-id>/<version>/primitive.yaml
 ├── recipes/<recipe-id>/<version>/recipe.yaml
+├── backend/
+│   ├── targets/<target-profile-id>/target-profile.yaml
+│   ├── frameworks/<framework-contract-id>/framework-contract.yaml
+│   ├── patterns/<pattern-id>/<version>/pattern.yaml
+│   ├── capsules/<capsule-id>/<version>/capsule.yaml
+│   ├── tasks/<task-id>/task.yaml
+│   ├── plans/<plan-id>/plan.yaml
+│   ├── results/<result-id>/result.yaml
+│   └── tuning/<session-id>/
+│       ├── session.yaml
+│       └── attempts/<attempt-id>/attempt.yaml
 ├── results/                         # optional derived views
 └── experience/<experience-id>/
     ├── experience.yaml
@@ -51,12 +62,21 @@ Use `09-record-ownership.md` as the authoritative ownership guide. In short:
 - IR observations own evidence-to-IR diagnostic correlation;
 - Primitive records own deterministic IR rewrite contracts;
 - Recipe records own applicability and their ordered Primitive pipeline;
+- backend Target/Framework contracts own detected target and integration facts;
+- Lowering Tasks, Plans, and Results own authorization, implementation choices,
+  and realization status respectively;
+- Patterns and Capsules own deterministic lowering and bounded device artifacts;
+- Tuning Sessions and Attempts own frozen search scope and one iteration each;
 - each experience YAML/Markdown pair owns one reusable conclusion.
 
 Keep implementation code in its normal source worktree. Candidate directories
 hold intent and local evidence, not copied source trees. Use fresh version,
 experiment, decision, and capture IDs instead of overwriting records that may
 still matter.
+
+Backend records are optional. Validate them independently with
+`scripts/validate_backend_workspace.py`; this prevents a framework-specific
+schema from becoming part of the C3 frontend contract.
 
 ## Artifact placement
 

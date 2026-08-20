@@ -1,0 +1,40 @@
+schema_version: "0.1"
+record_kind: "backend_lowering_plan"
+project_id: "CHANGE_ME_PROJECT_ID"
+plan_id: "CHANGE_ME_PLAN_ID"
+created_at: "1970-01-01T00:00:00Z"
+parent_plan_id: null
+
+# A Plan owns backend partitioning and implementation choices for one frozen
+# Task. It is a lightweight, regenerable record, not another semantic IR.
+task_id: "CHANGE_ME_TASK_ID"
+frozen_input:
+  target_ir_id: "CHANGE_ME_TARGET_IR_ID"
+  target_ir_digest: "CHANGE_ME_SHA256"
+  target_profile_id: "CHANGE_ME_TARGET_PROFILE_ID"
+  framework_contract_id: "CHANGE_ME_FRAMEWORK_CONTRACT_ID"
+
+partitions:
+  - partition_id: "CHANGE_ME_PARTITION_ID"
+    operation_ids: []
+    implementation_kind: "CHANGE_ME_ADAPTER_COMMUNICATION_LIBRARY_CAPSULE_OR_LIFECYCLE"
+    provider:
+      status: "missing"
+      kind: "missing"
+      pattern_id: "NOT_APPLICABLE"
+      pattern_version: "NOT_APPLICABLE"
+      capsule_id: "NOT_APPLICABLE"
+      capsule_version: "NOT_APPLICABLE"
+      external_symbol: "NOT_APPLICABLE"
+      missing_capability: "CHANGE_ME_REQUIRED_CAPABILITY"
+    boundary_effects: []
+
+runtime_plan:
+  adapter_abi: "CHANGE_ME_ABI_NAME_AND_VERSION"
+  resource_lifecycle: []
+  stream_and_event_schedule: []
+  graph_capture_constraints: []
+
+assumptions: []
+unsupported_conditions: []
+extensions: {}

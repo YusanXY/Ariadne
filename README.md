@@ -8,14 +8,76 @@ Ariadne is a lightweight, evidence-driven Codex Skill for end-to-end GPU inferen
 - Templates for user-defined correctness and performance validation. Ariadne does not impose run counts, thresholds, profiler scope, or promotion rules.
 - Lightweight project records with separate owners for contracts, candidate intent, implementation identity, observations, decisions, search topology, and reusable experience.
 - A C3 Runtime Execution Graph IR specification for multi-rank Host/GPU execution, typed readiness, ownership, hierarchy, and backend-independent target graphs.
-- Self-evolving compiler records: strict Primitive Passes, Agentic Recipes with embedded Pass pipelines, IR observations, backend realization obligations, and one-conclusion experience entries.
+- A self-evolving compiler workflow: evidence-backed IR observations, strict Primitive Passes, Agentic Recipes, backend realization, bounded tuning, and reusable conclusions.
 - A loosely coupled backend protocol: detected Target Profiles, versioned Framework Contracts, Main-Agent Lowering Tasks, child-Agent Plans/Results, deterministic Patterns, bounded Kernel Capsules, and evidence-linked tuning Sessions/Attempts.
 - Two reusable search lenses:
   - operator-boundary expansion, GPU-side control localization, and communication restructuring;
   - MFU/SOL analysis and internal tuning of the resulting fused operators.
-- A static experience library assembled from prior DeepSeek V4 and GLM-5.2 optimization work, including accepted and rejected directions with NSys/NCU-oriented evidence.
+- A seed experience library assembled from prior DeepSeek V4 and GLM-5.2 optimization work, which project evidence can extend with bounded positive and negative conclusions.
 
 Ariadne deliberately does not require a fixed number of candidates, candidate priorities, a fixed stage order, or a universal validation protocol. Those choices belong to the project and the user.
+
+## Self-evolution mechanism
+
+Ariadne treats self-evolution as versioned capability growth, not as an Agent
+remembering an unstructured chat. Each optimization round leaves enough typed
+artifacts for another Agent to reproduce the state, retrieve applicable
+knowledge, and continue from verified evidence.
+
+```text
+baseline + source + NSys/NCU
+              |
+     observed C3 IR + IR Observation
+              |
+      Agentic Recipe decision
+              |
+      ordered Primitive Passes  -- missing Pass --> implement/test/review/version
+              |
+           target IR
+              |
+   Main Agent freezes Lowering Task
+              |
+   Lowering Agent creates Plan  -- missing provider --> Pattern/Capsule work
+              |
+      realized IR + Version + Result
+              |
+   frozen Tuning Session -> Attempts -> Experiments
+              |
+       Decision + one-conclusion Experience
+              |
+       retrieval in a later optimization round
+```
+
+The workflow contains three separate feedback loops:
+
+| Loop | May change | Produces | Must escalate when |
+|---|---|---|---|
+| Semantic | fusion, dependencies, readiness, ownership, progress behavior | new Recipe/Primitive versions and target IR | the IR cannot express the required behavior or a Primitive is missing |
+| Lowering | partition, provider, adapter ABI, resources, physical runtime schedule | Plan, Pattern/Capsule, realized IR, Version, Result | realization requires a target-visible semantic change |
+| Tuning | only dimensions declared by a frozen Session | immutable Attempts and evidence-linked implementation variants | a proposed change escapes the Session or changes target semantics |
+
+The Main Agent owns observed and target IR, Recipe choice, semantic changes,
+Lowering Task authorization, escalation decisions, and final acceptance. A
+stateful Lowering Agent may generate code and tune implementations only inside
+that Task. A separate Agent reviews new Primitive contracts and risky backend
+realizations so author-generated tests are not the sole trust boundary.
+
+New capabilities are specialized first. A missing semantic action becomes a
+versioned Primitive and updates its Recipe; a missing backend implementation
+becomes a bounded Kernel Capsule. Promote a specialized Recipe or Capsule into
+a reusable Recipe or deterministic Lowering Pattern only after its applicability,
+reject conditions, proof obligations, and evidence are clear. Failed, neutral,
+and inconclusive attempts remain useful when they can prevent repeated work.
+
+Canonical ownership keeps this loop reproducible: Experiments own measurements,
+Versions own implementation identity, Decisions own project outcomes, and each
+Experience entry owns one reusable conclusion with references to the underlying
+records. Search graph nodes track topology and workflow state; they do not copy
+these facts. See [agentic compiler components](references/11-agentic-compiler-components.md),
+[self-evolution protocol](references/12-self-evolution-protocol.md),
+[backend lowering protocol](references/13-backend-lowering-protocol.md), and
+[backend tuning loop](references/14-backend-tuning-loop.md) for the detailed
+contracts.
 
 ## Install
 
@@ -42,22 +104,12 @@ Then:
 1. Complete `baseline/baseline-config.yaml` with the user. Remove or mark inapplicable placeholders instead of inventing values.
 2. Define the project's correctness oracle, timing boundary, repetitions, statistics, and acceptance rules.
 3. Use `search/search-graph.yaml` only for candidate topology and workflow state.
-4. Create candidate, version, experiment, and decision records from the corresponding assets; each fact has one canonical owner.
-5. Keep implementation code in its real source worktree and identify it in a version manifest.
-6. Store profiler captures beneath the candidate that produced them and reference them from experiment records.
-7. Write one reusable conclusion per experience entry by citing record IDs rather than copying canonical facts.
-
-For IR-driven compiler development, translate the relevant path into C3-REIR,
-create evidence-backed IR observations, retrieve or create a Recipe, and resolve
-its Primitive pipeline. A missing Primitive is an explicit development task.
-Target IR can guide new backend implementation, but remains distinct from
-realized and validated IR.
-
-For delegated backend work, the Main Agent freezes a Lowering Task and a child
-Lowering Agent creates a Plan, implementation, and Result. Tune only through a
-Session that freezes target semantics. Backend records reference frontend IR,
-Recipe, Version, and Experiment IDs without adding framework details to those
-schemas.
+4. Translate the relevant observed path into C3-REIR and attach source, NSys, or NCU evidence through IR Observation records.
+5. Retrieve or create a Recipe, execute its available Primitive Passes, and implement a missing Primitive only when the target transformation requires it.
+6. Freeze a Lowering Task for verified target IR; let the Lowering Agent return a Plan and Result or an explicit blocker/change request.
+7. Tune only inside a Session that freezes semantics, target/framework identity, baseline, workload fingerprint, and allowed implementation dimensions.
+8. Keep implementation code in its real source worktree, measurements in Experiments, and project outcomes in Decisions.
+9. Close the round with one bounded Experience conclusion that cites canonical record IDs instead of copying their facts.
 
 Validate the lightweight search record with:
 
@@ -168,11 +220,11 @@ python scripts/scaffold_backend_record.py <optimization-root> tuning-attempt <at
 ## Repository contents
 
 - `SKILL.md`: core workflow and instructions for the agent.
-- `assets/`: baseline, candidate, version, experiment, decision, search, and experience templates.
-- `scripts/`: deterministic workspace and compiler-record scaffolding, search-record validation, and ownership/reference validation.
+- `assets/`: baseline, evidence, compiler, backend lowering, and tuning record templates.
+- `scripts/`: deterministic workspace/compiler/backend scaffolding and independent frontend/backend validation.
 - `scripts/validate_backend_workspace.py` and `scripts/scaffold_backend_record.py`: independent backend handoff/tuning validation and scaffolding.
-- `tests/`: parser semantic regressions and linked-record ownership checks.
-- `references/`: framework readiness, validation, search, profiling, optimization patterns, negative results, and the static evidence catalog.
+- `tests/`: parser semantic regressions, ownership checks, and adversarial backend-protocol coverage.
+- `references/`: framework, IR/compiler, self-evolution, backend lowering/tuning, profiling, optimization, and evidence guidance.
 
 ## License
 

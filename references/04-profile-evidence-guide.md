@@ -136,10 +136,12 @@ candidates/<candidate-id>/
 
 experiments/<experiment-id>/experiment.yaml
 decisions/<decision-id>/decision.yaml
-experience/<version-id>/experience.md
+experience/<experience-id>/
+├── experience.yaml
+└── conclusion.md
 ```
 
-`candidates/` 不是实现源码副本：candidate.yaml 只拥有假设和改动意图，实现由 version manifest 中的源码 worktree、commit、patch 和 build identity 定位。Experiment 记录准确的 NSys/NCU capture 路径与观测；Decision 只引用 experiment ID；Experience 只引用 candidate、version、experiment 和 decision ID，使结论能够追溯到具体证据而不复制事实。
+`candidates/` 不是实现源码副本：candidate.yaml 只拥有假设和改动意图，实现由 version manifest 中的源码 worktree、commit、patch 和 build identity 定位。Experiment 记录准确的 NSys/NCU capture 路径与观测；Decision 只引用 experiment ID；每个 Experience 条目只拥有一个结论，并引用相关 IR、Observation、Recipe、Primitive、candidate、version、experiment 和 decision ID，使结论能够追溯到具体证据而不复制事实。
 
 Skill 内只收录小型分析文档和 catalog。大型二进制可保留在 Candidate 的 profile 目录或外部归档；使用外部归档时，在 experiment 记录中登记稳定路径/URI、SHA、workload 和关键指标。
 

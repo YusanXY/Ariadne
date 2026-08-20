@@ -10,11 +10,17 @@ same commit, measurement, artifact path, or decision across several files.
 |---|---|---|
 | `baseline/baseline-config.yaml` | deployment, workload, correctness, performance, and profiling contracts | candidate hypotheses or measured results |
 | `candidates/<candidate-id>/candidate.yaml` | hypothesis, expected observables, proposed change, scope, and risks | source commits, measurements, profiler artifacts, or promotion decisions |
-| `versions/<version-id>/version-manifest.yaml` | source, patch, commit, build, launch, backend, and workload identity | candidate rationale, measurements, or decisions |
+| `versions/<version-id>/version-manifest.yaml` | source, patch, commit, build, launch, backend, workload identity, target/realized IR links, and realized obligation IDs | candidate rationale, measurements, source maps, or decisions |
 | `experiments/<experiment-id>/experiment.yaml` | commands, compared versions, raw observations, statistics, correctness, and profiler evidence references | promotion decisions or reusable cross-project lessons |
 | `decisions/<decision-id>/decision.yaml` | outcome, rationale, next actions, and the experiment IDs considered | copied metrics or profiler paths |
 | `search/search-graph.yaml` | candidate topology, implementation order when useful, and workflow state | hypotheses, measurements, evidence, or decision rationale |
-| `experience/<version-id>/experience.md` | reusable interpretation, applicability, and cautions | canonical implementation identity or measurement data |
+| `ir/<ir-id>/graph.c3.mlir` | observed, target, or realized execution operations and dependencies | measurements, decisions, or source identity |
+| `ir/<ir-id>/manifest.yaml` | IR identity, provenance, state, graph path, checked source maps, and unresolved obligations | graph contents or experiment evidence |
+| `observations/<observation-id>/observation.yaml` | profiler/source correlation to IR anchors and diagnostic signatures | raw captures, measured values, or decisions |
+| `primitives/<primitive-id>/<version>/primitive.yaml` | deterministic match/rewrite contract, invariants, proof obligations, and implementation status | search policy, backend revision, or speedup |
+| `recipes/<recipe-id>/<version>/recipe.yaml` | applicability, complete rationale, ordered Primitive calls, missing steps, and backend obligations | measurements, implementation identity, or outcome |
+| `experience/<experience-id>/experience.yaml` | retrieval index for one reusable conclusion and canonical record references | copied metrics, artifacts, or implementation identity |
+| `experience/<experience-id>/conclusion.md` | full explanation of that one conclusion | canonical measurements, paths, or decisions |
 
 A repeated number in prose is a quotation for readability. The experiment
 record remains authoritative. When the number changes, update the experiment
@@ -62,11 +68,28 @@ optional implementation order, and project-defined workflow state. Discover
 versions, experiments, and decisions from their own records rather than
 embedding their contents in the graph.
 
+## Runtime IR and compiler records
+
+Translate source and runtime behavior into observed IR before IR-driven Recipe
+selection. Target IR may intentionally describe behavior unavailable in the
+current backend. Primitive records own only deterministic IR actions; Recipe
+records own the plan and backend obligations. Version manifests map a tested
+implementation to target and realized IR IDs.
+The realized IR manifest owns the checked source-map artifacts; the Version
+manifest owns only the implementation identity, target/realized IR links, and
+the set of Recipe obligations that implementation realizes.
+
+Observation records cite experiment IDs and map canonical evidence to stable
+IR anchors. They must not copy profiler capture paths or metrics from the
+experiment.
+
 ## Experience
 
-Experience remains narrative. It cites candidate, version, experiment, and
-decision IDs and extracts a reusable lesson. It may quote metrics for
-readability, but agents must follow the IDs to obtain canonical values.
+Each new experience entry owns one conclusion. Its YAML file is a retrieval
+index; its Markdown file provides the complete explanation and cites IR,
+observation, Recipe, Primitive, candidate, version, experiment, and decision
+IDs as applicable. It may quote metrics for readability, but agents must follow
+the experiment IDs to obtain canonical values.
 
 ## Agent read and write rules
 
@@ -79,6 +102,9 @@ Before updating a fact, resolve its owner:
 5. Create a new decision record when evidence changes the project decision.
 6. Update the search graph only when topology or workflow state changes.
 7. Write experience after resolving the canonical records it cites.
+8. Change execution structure only in a new IR record; do not copy it into a candidate or Recipe.
+9. Change a Primitive or Recipe semantic contract by creating a new version.
+10. Change evidence-to-IR diagnosis only in an observation record.
 
 Do not repair disagreement by copying one file into all other files. Identify
 the owner, correct it, and treat other occurrences as derived views.

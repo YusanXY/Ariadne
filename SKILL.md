@@ -1,6 +1,6 @@
 ---
 name: ariadne
-description: Ariadne guides lightweight, evidence-driven end-to-end GPU inference optimization for SGLang or similar serving stacks. Use when Codex needs to document a serving baseline, keep project records with clear fact ownership, adapt framework backends, expand fused or communication boundaries, localize control logic on GPU, tune fused operators by MFU/SOL, validate correctness and performance under a user-defined protocol, or retain useful NSys/NCU evidence.
+description: Ariadne guides lightweight, evidence-driven end-to-end GPU inference optimization for SGLang or similar serving stacks. Use when Codex needs to reconstruct or transform a multi-rank Host/GPU runtime graph, evolve strict Primitive Passes and Agentic Recipes, adapt framework backends from target IR, document a serving baseline, expand fused or communication boundaries, tune fused operators by MFU/SOL, validate under a user-defined protocol, or retain useful NSys/NCU evidence with clear fact ownership.
 ---
 
 # Ariadne
@@ -12,9 +12,12 @@ Optimize the user-defined serving workload. Keep the workflow lightweight: provi
 1. Ask the user to supply or confirm the model, weights, deployment, workload, hardware, correctness criteria, timing method, run counts, comparison statistic, and artifact location. Start from `assets/baseline-config.template.yaml`; treat every value as a project choice rather than a Skill default.
 2. Inspect the framework path from server or benchmark entry through worker, model runner, model layer, backend, custom operators, communication, cache, and CUDA Graph. Add only the structural adaptation needed to expose a useful optimization boundary and preserve a callable baseline.
 3. Freeze enough baseline information to make later comparisons interpretable: source/build identity, effective command, environment, topology, workload, output oracle, and raw measurements selected by the user.
-4. Use `search/search-graph.yaml` for candidate topology and workflow state. Keep candidate intent, implementation identity, observations, and decisions in their respective canonical records. Record one candidate or many; choose and implement them in whatever order or grouping the evidence and project context justify. Do not require ranking, scoring, priority, a fixed candidate count, or one active candidate.
-5. Iterate quickly. Make a focused change, run the cheapest user-approved check that can answer the current question, record the result, and move on when further work is unlikely to teach enough. Do not impose a fixed attempt budget.
-6. Preserve useful positive, neutral, and negative evidence. Store raw profiler reports when collected and summarize why a result was accepted, rejected, retained for later, or left inconclusive. Evidence preservation is guidance, not a gate that blocks the next experiment.
+4. Translate the relevant observed execution into C3 Runtime Execution Graph IR before proposing an IR-driven optimization. Correlate source, NSys, or NCU evidence to stable IR operation IDs through observation records; preserve unknown semantics instead of inventing detail.
+5. Retrieve an Agentic Recipe from the observations and current IR. A Recipe owns its complete rationale, applicability, ordered Primitive Pass pipeline, missing Pass declarations, and backend obligations. When no Recipe fits, create a specialized Recipe first; generalize it later only when useful.
+6. Execute available Primitive Passes to produce target IR. If a step is missing, define and independently review the strict action contract, implement and test it, then update the Recipe step. Target IR may exceed current backend capability; use it to guide backend changes and track realization separately from IR transformation.
+7. Use `search/search-graph.yaml` for candidate topology and workflow state. Keep candidate intent, IR, observations, Recipe/Primitive definitions, implementation identity, measurements, decisions, and conclusions in their respective canonical records. Do not require ranking, scoring, priority, a fixed candidate count, or one active candidate.
+8. Iterate quickly. Make a focused change, run the cheapest user-approved check that can answer the current question, record the result, and move on when further work is unlikely to teach enough. Do not impose a fixed attempt budget.
+9. Preserve useful positive, neutral, and negative evidence. Store raw profiler reports when collected and write one reusable conclusion per experience entry, citing canonical IDs rather than copying evidence. Evidence preservation is guidance, not a gate that blocks the next experiment.
 
 Do not treat measurements from different deployment or workload contracts as paired results. Do not silently fall back from an experimental backend when doing so would invalidate the comparison.
 
@@ -28,6 +31,9 @@ Do not treat measurements from different deployment or workload contracts as pai
 - Consult [optimization patterns](references/05-optimization-patterns.md), [negative results](references/06-negative-results.md), and `references/evidence-catalog.yaml` for hypotheses grounded in past work.
 - Read [search graph schema](references/07-search-graph-schema.md) for the optional record format and [workspace layout](references/08-workspace-layout.md) for artifact organization.
 - Read [record ownership](references/09-record-ownership.md) before creating or changing candidate, version, experiment, decision, or experience records.
+- Read [C3 Runtime Execution Graph IR](references/10-runtime-execution-graph-ir.md) before writing or transforming IR.
+- Read [agentic compiler components](references/11-agentic-compiler-components.md) before creating or changing Primitive Passes, Recipes, IR observations, or conclusion entries.
+- Read [self-evolution protocol](references/12-self-evolution-protocol.md) when model optimization requires a missing Primitive, an IR extension, or backend work driven by target IR.
 
 ## Start or resume a project
 
@@ -42,7 +48,17 @@ For a new project, inspect and run the initializer with an available Python 3.10
 
 Fill `baseline/baseline-config.yaml` with the user. Remove or mark inapplicable template fields rather than inventing values. Create later records from the candidate, version, experiment, decision, and experience assets only when the corresponding entity exists. The initializer and validator organize records; they do not choose the experiment design.
 
-Use `scripts/validate_workspace.py <optimization-root>` after structural record changes. It checks ownership and cross-record references, not experiment quality or promotion policy.
+Use `scripts/validate_workspace.py <optimization-root>` after incremental record changes. Default mode permits `CHANGE_ME` drafts while checking structure, ownership, canonical paths, Recipe-to-Primitive resolution, lifecycle consistency, and cross-record references. Run `scripts/validate_workspace.py <optimization-root> --strict` before treating observations, compiler records, or conclusions as complete; strict mode also rejects unresolved placeholders and missing completion evidence. Neither mode proves CUDA semantics, backend correctness, experiment quality, or performance.
+
+Create new IR/compiler records without overwriting existing records:
+
+```text
+<python> scripts/scaffold_compiler_record.py <optimization-root> ir <ir-id>
+<python> scripts/scaffold_compiler_record.py <optimization-root> observation <observation-id>
+<python> scripts/scaffold_compiler_record.py <optimization-root> primitive <primitive-id> --version <semver>
+<python> scripts/scaffold_compiler_record.py <optimization-root> recipe <recipe-id> --version <semver>
+<python> scripts/scaffold_compiler_record.py <optimization-root> experience <experience-id>
+```
 
 When resuming, read the current baseline, search graph, relevant candidate and version records, experiment and decision records, and the most relevant candidate profiles before editing code. The graph need not have an active candidate.
 
@@ -71,6 +87,8 @@ Update `search/search-graph.yaml` often enough that another agent can reconstruc
 Candidates may be added before or after investigation, explored sequentially or in parallel worktrees, combined when interactions are the hypothesis, or left unimplemented. Keep causal separation where practical, but do not encode it as a universal rule. Use snapshots or version control when history matters.
 
 Follow the ownership rules in `references/09-record-ownership.md`: candidate YAML owns the hypothesis and proposed change; version manifests own source/build identity; experiment YAML owns measurements and profiler evidence references; decision YAML owns accept, reject, retain, or inconclusive reasoning; experience Markdown owns reusable interpretation. Do not copy machine-readable facts into the search graph.
+
+For IR-driven work, keep the same separation: the Runtime IR owns execution structure; IR observations own evidence-to-operation correlation; Primitive records own deterministic rewrites; Recipe records own applicability and the ordered invocation plan; each experience entry owns one reusable conclusion. A valid target IR may require new backend work. Do not report it as realized until the modified backend is re-extracted, source-mapped to realized IR, and validated.
 
 Keep `candidates/<candidate-id>/` lightweight: start from `assets/candidate.template.yaml` and place only the canonical candidate record, commands, small logs or summaries, and candidate-local profiler captures there. Keep the implementation in its real source worktree; identify it in `versions/<version-id>/version-manifest.yaml` rather than copying the implementation into the candidate directory. When collecting profiler evidence, store it under `candidates/<candidate-id>/profiles/{nsys,ncu}/` and reference the exact capture from an experiment record.
 
@@ -105,7 +123,7 @@ Run only the checks needed for the current claim and the approved protocol. Do n
 
 ## Preserve useful evidence
 
-Use the conventional directories in `references/08-workspace-layout.md`, creating only what the project uses. Prefer a new version, experiment, decision, or capture ID over overwriting an old record. Start reusable experience from `assets/version-experience.template.md`, save it as `experience/<version-id>/experience.md`, and cite the candidate, version, experiment, and decision IDs that support each lesson. For a meaningful experiment, retain enough of the following to reproduce its conclusion:
+Use the conventional directories in `references/08-workspace-layout.md`, creating only what the project uses. Prefer a new IR, observation, Primitive/Recipe version, implementation version, experiment, decision, experience, or capture ID over overwriting a record. Start each reusable conclusion from `assets/experience-entry.template.yaml` and `assets/experience-conclusion.template.md`; cite canonical IDs instead of copying their facts. For a meaningful experiment, retain enough of the following to reproduce its conclusion:
 
 - source/patch/build identity;
 - exact command and workload;

@@ -22,5 +22,12 @@ search:
   lenses: []
   tags: []
 
+compiler_context:
+  input_ir_id: "CHANGE_ME_IR_ID_OR_NOT_APPLICABLE"
+  observation_ids: []
+  recipe:
+    recipe_id: "CHANGE_ME_RECIPE_ID_OR_NOT_APPLICABLE"
+    recipe_version: "CHANGE_ME_RECIPE_VERSION_OR_NOT_APPLICABLE"
+
 notes: null
 extensions: {}

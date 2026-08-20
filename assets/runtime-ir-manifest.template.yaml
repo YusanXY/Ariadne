@@ -1,0 +1,34 @@
+schema_version: "0.1"
+record_kind: "runtime_ir"
+project_id: "CHANGE_ME_PROJECT_ID"
+ir_id: "CHANGE_ME_IR_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# The graph owns execution structure. This manifest owns its identity,
+# provenance, state, and references; it does not own measurements or decisions.
+ir:
+  dialect: "c3-reir"
+  dialect_version: "0.1"
+  graph: "ir/CHANGE_ME_IR_ID/graph.c3.mlir"
+  state: "CHANGE_ME_observed_target_realized_or_validated"
+
+provenance:
+  source_version_id: "CHANGE_ME_VERSION_ID_OR_NOT_APPLICABLE"
+  derived_from_ir_ids: []
+  recipe:
+    recipe_id: "CHANGE_ME_RECIPE_ID_OR_NOT_APPLICABLE"
+    recipe_version: "CHANGE_ME_RECIPE_VERSION_OR_NOT_APPLICABLE"
+  primitive_invocations: []
+
+mapping:
+  source_map_artifacts: []
+  observation_ids: []
+
+validation:
+  experiment_ids: []
+
+unresolved:
+  unknown_semantics: []
+  backend_obligation_ids: []
+
+extensions: {}

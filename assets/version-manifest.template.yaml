@@ -22,4 +22,9 @@ runtime_contract:
   backend_identity_evidence: "CHANGE_ME_WORKSPACE_RELATIVE_PATH"
   fallback_policy: "CHANGE_ME"
 
+compiler_realization:
+  target_ir_id: "CHANGE_ME_IR_ID_OR_NOT_APPLICABLE"
+  realized_ir_id: "CHANGE_ME_IR_ID_OR_NOT_APPLICABLE"
+  realized_backend_obligation_ids: []
+
 extensions: {}

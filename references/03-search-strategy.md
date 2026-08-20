@@ -13,7 +13,7 @@ For each idea worth retaining, keep each fact in its canonical owner:
 - version manifest: the exact source/build implementation that was tested;
 - experiment YAML: workload, commands, observations, and evidence artifacts;
 - decision YAML: accept, reject, retain, defer, or other project-defined outcome;
-- experience Markdown: reusable interpretation and follow-up ideas.
+- experience YAML/Markdown pair: one reusable conclusion, applicability, and follow-up questions.
 
 Do not require candidate ranking, priority, scores, fixed counts, implementation order, time budgets, or a single active candidate. Several ideas may be investigated together when their interaction is the hypothesis; independent worktrees may explore alternatives concurrently. Keep unrelated changes separate when causal attribution matters.
 
@@ -95,5 +95,11 @@ applicability and cautions
 
 Follow the IDs to obtain the canonical hypothesis, implementation, measurements,
 and artifact paths. Do not make the experience note a second structured owner.
+
+For IR-driven work, first reconstruct C3-REIR and create observations that map
+canonical evidence to stable IR anchors. Retrieve or create a Recipe only after
+that diagnosis. The Recipe contains its Primitive pipeline; missing steps are
+explicit development tasks and target IR can guide backend changes without
+claiming that the backend already realizes it. See references 10 through 12.
 
 Use `references/04-profile-evidence-guide.md`, `05-optimization-patterns.md`, `06-negative-results.md`, and `evidence-catalog.yaml` as an external hypothesis library. Revalidate historical lessons on the current workload rather than copying their speedups.

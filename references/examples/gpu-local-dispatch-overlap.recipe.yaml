@@ -1,0 +1,110 @@
+schema_version: "0.1"
+record_kind: "recipe"
+project_id: "illustrative-example"
+recipe_id: "gpu-local-dispatch-overlap"
+recipe_version: "0.1.0"
+created_at: "1970-01-01T00:00:00Z"
+supersedes: null
+
+# Illustrative authoring example, not a validated library result.
+identity:
+  name: "GPU-local destination-ready MoE dispatch"
+  retrieval_summary: "Use when Host count handling and bulk dispatch readiness serialize expert consumption."
+  scope: "specialized"
+  maturity: "proposed"
+
+description:
+  function: "Move dispatch count/control dependencies to GPU-visible state and expose destination-expert readiness so eligible expert work can overlap the remaining exchange."
+  mechanism: "The Recipe removes a Host round trip from the critical path, refines one bulk-ready edge into destination-expert edges, and makes slot reuse depend on combine completion."
+  traceability: "On failure, inspect the observation anchors for Host waits, the target-to-realized readiness scopes, dispatch slot epochs, transport progress, and expert launch order."
+
+selection:
+  applicable_when:
+    - "The observed IR contains a Host wait or Host-computed receive count between dispatch and expert compute."
+    - "Expert compute is released by a bulk-ready edge although destination-expert payloads become visible earlier."
+  not_applicable_when:
+    - "The backend cannot provide a safe progress guarantee for producer and persistent consumer overlap."
+    - "The consumer contract requires the complete bulk payload before any expert can run."
+  required_diagnostic_signatures:
+    - "host_wait_on_critical_path"
+    - "bulk_ready_blocks_consumer"
+  optional_diagnostic_signatures:
+    - "rank_skew_exposes_tail"
+    - "persistent_wait_progress_risk"
+
+pipeline:
+  - step_id: "localize-count-control"
+    status: "missing"
+    primitive_id: "localize-host-control-to-gpu"
+    primitive_version: "0.1.0"
+    purpose: "Replace the Host-derived receive-count dependency with an explicit GPU control value."
+    parameters:
+      control_value: "dispatch.recv_count"
+      target_lane: "deep_ep_comm"
+    expected_ir_effects:
+      - "Remove dispatch.host.await_count from the expert critical path."
+      - "Add a c3.control value dominating dispatch storage logical_extent."
+    missing_contract:
+      required_action: "Rewrite a Host-produced scalar dependency as a GPU-resident control dependency without changing logical extent."
+      required_preconditions:
+        - "The backend can publish the scalar in device-visible memory."
+      required_proof_obligations:
+        - "The device value equals the original Host result for every supported routing shape."
+  - step_id: "refine-dispatch-readiness"
+    status: "missing"
+    primitive_id: "refine-ready-scope"
+    primitive_version: "0.1.0"
+    purpose: "Release each destination expert when its required payload is visible."
+    parameters:
+      from_scope: "bulk"
+      to_scope: "destination_expert"
+    expected_ir_effects:
+      - "Replace !c3.ready<bulk> with destination-expert ready tokens."
+      - "Preserve a join for consumers that still require bulk completion."
+    missing_contract:
+      required_action: "Refine readiness only when publish/acquire identities and epochs remain compatible."
+      required_preconditions:
+        - "The observation or source contract proves destination-expert visibility."
+      required_proof_obligations:
+        - "No consumer observes a payload before its transport visibility point."
+
+backend_obligations:
+  - obligation_id: "device-visible-dispatch-count"
+    description: "DeepEP and the serving backend must keep receive counts device-visible through expert launch."
+    targets:
+      - "DeepEP dispatch metadata path"
+      - "serving grouped-expert launcher"
+    acceptance_conditions:
+      - "The checked source map contains no Host readback on the expert critical path."
+  - obligation_id: "destination-expert-ready-publication"
+    description: "The transport must publish readiness at destination-expert scope with a progress-safe wait."
+    targets:
+      - "DeepEP dispatch transport"
+      - "expert compute stream dependency"
+    acceptance_conditions:
+      - "Target and realized IR have identical readiness identity, scope, slot, and epoch."
+
+validation_obligations:
+  ir_transform:
+    - "Verify dominance, ready-scope compatibility, logical extent, and slot reuse."
+  target_to_realized_ir:
+    - "Review the checked source map and compare externally visible tokens and buffer effects."
+  semantic_correctness:
+    - "Run the user-approved MoE output oracle across supported routing shapes."
+  runtime_safety:
+    - "Stress skewed routing, slot wraparound, and progress under the approved protocol."
+  endpoint_performance:
+    - "Measure the unchanged endpoint workload; do not infer a win from overlap alone."
+  independent_review:
+    - "Review the new Primitive contracts, counterexamples, IR diff, and backend progress assumptions."
+
+failure_handling:
+  alternatives:
+    - "Keep bulk readiness and localize only the Host count dependency."
+    - "Use a finite staged pipeline instead of a persistent consumer."
+  interpretation_questions:
+    - "Did finer readiness expose launch overhead or resource contention?"
+    - "Did the realized backend silently retain a bulk barrier?"
+  rollback: "Select the previous implementation Version; do not mutate the Recipe result or historical evidence."
+
+extensions: {}

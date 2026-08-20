@@ -32,6 +32,10 @@ EMPTY_DIRECTORIES = (
     "candidates",
     "experiments",
     "decisions",
+    "ir",
+    "observations",
+    "primitives",
+    "recipes",
     "results",
     "experience",
     "search/snapshots",
@@ -148,7 +152,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             "Ask the user to define correctness and performance validation rules.",
             "Use search/search-graph.yaml only for search topology and workflow state.",
             "Create candidate, version, experiment, and decision records from their assets; do not copy facts between owners.",
-            "Store profiler captures below the corresponding candidate, reference them from experiment records, and keep reusable interpretation in experience/<version-id>/experience.md.",
+            "Translate relevant execution into C3-REIR, correlate canonical evidence through observation records, then retrieve or create a Recipe.",
+            "Keep strict IR actions in Primitive records; mark missing Recipe steps explicitly and track backend realization separately from IR transformation.",
+            "Store profiler captures below the corresponding candidate, reference them from experiment records, and write one reusable conclusion per experience entry.",
         ],
     }
     if args.json:

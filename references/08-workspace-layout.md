@@ -21,8 +21,16 @@ artifact directories that the project uses.
 ├── versions/<version-id>/version-manifest.yaml
 ├── experiments/<experiment-id>/experiment.yaml
 ├── decisions/<decision-id>/decision.yaml
+├── ir/<ir-id>/
+│   ├── graph.c3.mlir
+│   └── manifest.yaml
+├── observations/<observation-id>/observation.yaml
+├── primitives/<primitive-id>/<version>/primitive.yaml
+├── recipes/<recipe-id>/<version>/recipe.yaml
 ├── results/                         # optional derived views
-└── experience/<version-id>/experience.md
+└── experience/<experience-id>/
+    ├── experience.yaml
+    └── conclusion.md
 ```
 
 Run `scripts/init_optimization_workspace.py` when this skeleton is useful. The
@@ -39,7 +47,11 @@ Use `09-record-ownership.md` as the authoritative ownership guide. In short:
 - experiment YAML owns observations and evidence references;
 - decision YAML owns outcome and rationale;
 - search graph owns candidate topology and workflow state;
-- experience Markdown owns reusable interpretation.
+- Runtime IR owns execution structure and its manifest owns IR provenance;
+- IR observations own evidence-to-IR diagnostic correlation;
+- Primitive records own deterministic IR rewrite contracts;
+- Recipe records own applicability and their ordered Primitive pipeline;
+- each experience YAML/Markdown pair owns one reusable conclusion.
 
 Keep implementation code in its normal source worktree. Candidate directories
 hold intent and local evidence, not copied source trees. Use fresh version,
@@ -73,7 +85,7 @@ capture paths.
 | Launch/overlap/communication cause | experiment with matched NSys capture references |
 | Kernel MFU/SOL cause | experiment with matched NCU references and FLOP/byte assumptions |
 | Project promotion or rejection | decision citing the experiments considered |
-| Reusable lesson | experience citing version, experiment, and decision IDs |
+| Reusable lesson | one experience entry citing IR, Recipe/Primitive, version, experiment, and decision IDs as applicable |
 
 Human-facing reports under `results/` are derived views. They may quote canonical
 facts for readability but should name the source IDs and must not become the

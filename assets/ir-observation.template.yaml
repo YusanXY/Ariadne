@@ -1,0 +1,26 @@
+schema_version: "0.1"
+record_kind: "ir_observation"
+project_id: "CHANGE_ME_PROJECT_ID"
+observation_id: "CHANGE_ME_OBSERVATION_ID"
+created_at: "1970-01-01T00:00:00Z"
+
+# This record owns evidence-to-IR correlation and diagnostic signatures. Raw
+# samples, profiler captures, commands, and measured values stay in experiments.
+subject:
+  ir_id: "CHANGE_ME_IR_ID"
+  experiment_ids: []
+
+anchors:
+  operation_ids:
+    - "CHANGE_ME_OPERATION_ID"
+  # Dependency anchors are defining SSA result names such as %dispatch_ready.
+  dependency_ids: []
+
+diagnostics:
+  signatures:
+    - "CHANGE_ME_DIAGNOSTIC_SIGNATURE"
+  summary: "CHANGE_ME_BOUNDED_INTERPRETATION"
+  competing_explanations: []
+  uncertainty: "CHANGE_ME"
+
+extensions: {}

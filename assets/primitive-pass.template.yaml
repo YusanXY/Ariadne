@@ -1,0 +1,52 @@
+schema_version: "0.1"
+record_kind: "primitive_pass"
+project_id: "CHANGE_ME_PROJECT_ID"
+primitive_id: "CHANGE_ME_DISTINCTIVE_PRIMITIVE_ID"
+primitive_version: "0.1.0"
+created_at: "1970-01-01T00:00:00Z"
+supersedes: null
+
+# A Primitive owns one deterministic IR action and proof contract. It does not
+# own search policy, backend source revisions, experiment results, or speedups.
+identity:
+  name: "CHANGE_ME_SHORT_ACTION_NAME"
+  summary: "CHANGE_ME_ONE_DETERMINISTIC_IR_ACTION"
+  maturity: "experimental"
+
+ir_contract:
+  input_dialect: "c3-reir@0.1"
+  output_dialect: "c3-reir@0.1"
+  match:
+    - "CHANGE_ME_STRUCTURAL_MATCH_RULE"
+  # Each parameter declares name, required, description, and a default when
+  # optional. Recipe calls must supply every required name and no unknown name.
+  parameters: []
+  preconditions: []
+  rewrite_effects:
+    - "CHANGE_ME_DETERMINISTIC_IR_EFFECT"
+  preserved_invariants:
+    - "CHANGE_ME_PRESERVED_OBSERVABLE"
+  invalidated_analyses: []
+  proof_obligations:
+    - "CHANGE_ME_PROOF_OR_GENERATED_RUNTIME_OBLIGATION"
+  fail_closed_when:
+    - "CHANGE_ME_UNSUPPORTED_OR_AMBIGUOUS_CASE"
+
+implementation:
+  status: "contract_only"
+  entrypoint: "CHANGE_ME_OR_NOT_APPLICABLE"
+  source_version_id: "CHANGE_ME_VERSION_ID_OR_NOT_APPLICABLE"
+
+validation_requirements:
+  positive_match:
+    - "CHANGE_ME_POSITIVE_TEST"
+  negative_match:
+    - "CHANGE_ME_NEGATIVE_TEST"
+  fail_closed:
+    - "CHANGE_ME_FAIL_CLOSED_TEST"
+  idempotence_or_repeatability:
+    - "CHANGE_ME_REPEATABILITY_TEST"
+  composition: []
+  independent_review: "required_for_new_or_risky_primitive_when_available"
+
+extensions: {}

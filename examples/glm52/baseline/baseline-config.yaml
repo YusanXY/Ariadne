@@ -1,0 +1,180 @@
+schema_version: "1.0"
+record_kind: "baseline_contract"
+project_id: "glm52-decode-m16"
+configuration_status: "historical_profile_paths_revisions_and_machine_state_must_be_rechecked_before_run"
+
+framework:
+  name: "SGLang experimental GLM-5.2 decode worktree"
+  repository: "not_recorded_in_frozen_source_reports"
+  revision: "native_trace_commit_1cec0b2df79ddde81160be5d78a4ac6936f2257d_static_source_dirty_patch_and_artifact_sha_pinned_full_tree_digest_unavailable"
+  worktree: "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_decode_worktree"
+  branch: "develop_glm52_decode_throughput_yusan"
+  structured_adapter:
+    entrypoint: "python -m sglang.launch_server"
+    backend_selector: "environment-gated GLM52 feature flags in scripts/glm52_decode"
+    baseline_backend: "native exact-M16 Graph16 attention-DP decode"
+    candidate_backend: "exact-M16 static balanced-DP decode"
+    unsupported_mode_policy: "fail closed; no silent native, eager, queued, padded, or retracted fallback"
+
+model:
+  family: "GLM-5.2"
+  architecture: "GlmMoeDsaForCausalLM"
+  served_name: "GLM-5.2-FP8"
+  weights_path: "/var/b300-shared/models/GLM-5.2-FP8"
+  alternate_shared_path: "/mnt/b300-shared/models/GLM-5.2-FP8"
+  weights_revision_or_digest: "not_recorded; config_sha256=22e49334abf8562fecf70ca3292ba3f5b33f5602fb2bf10b52dd64a66cfe65ff; model_index_sha256=e0fe7f28c1f853d4824e4d796374e3dacf1fe470988773952c79b063768134bf"
+  tokenizer_path: "/var/b300-shared/models/GLM-5.2-FP8"
+  quantization: "FP8 block quantization, e4m3, dynamic activation, weight block [128,128]"
+  dtype: "auto; checkpoint is FP8 and remaining runtime tensor dtype is resolved by SGLang"
+  trust_remote_code: true
+  hidden_size: 6144
+  routed_experts: 256
+  shared_experts: 1
+  attention_heads: 64
+  kv_heads: 64
+
+hardware:
+  host_alias: "B300-M3"
+  hostname_from_formal_manifest: "gpu-b300sxm288g-10-24-0-47"
+  gpu_model: "NVIDIA B300 SXM6 AC"
+  gpu_architecture: "SM103"
+  gpu_count: 8
+  sms_per_gpu: 148
+  memory_mib_per_gpu: 275040
+  topology_evidence: "baseline/hardware-and-build.md"
+  driver_version: "610.43.02"
+  cuda_version: "13.3"
+  nvcc_version: "13.3.73"
+  python_version: "3.12.13"
+  pytorch_version: "2.11.0+cu130"
+  pytorch_cuda_version: "13.0"
+
+deployment:
+  topology: "standalone PD-disaggregated decode compute benchmark with deterministic fake P-to-D transfer"
+  role: "decode"
+  world_size: 8
+  tensor_parallel_size: 8
+  data_parallel_size: 8
+  expert_parallel_size: 8
+  pipeline_parallel_size: 1
+  attention_data_parallel: true
+  communication_backend: "NCCL plus DeepEP"
+  communication_mode: "DeepEP low_latency; dispatch capacity 32 tokens per rank"
+  kv_cache_dtype: "fp8_e4m3"
+  page_size: 64
+  context_length: 307200
+  max_running_requests_global: 128
+  max_running_requests_per_dp_rank: 16
+  colocate_dp_batch: true
+  overlap_schedule: false
+  dp_lm_head: true
+  cuda_graph:
+    enabled: true
+    max_batch_size: 16
+    capture_batch_sizes: [1, 2, 4, 8, 12, 16]
+    required_measured_batch_size: 16
+  launch:
+    executable: "/mnt/b300-shared/home/gjy/data/agent4kernel/.runtime/b300/venv/bin/python"
+    environment_file: "baseline/env/static-best.env"
+    arguments:
+      - "-m"
+      - "sglang.launch_server"
+      - "--disaggregation-mode=decode"
+      - "--disaggregation-transfer-backend=fake"
+      - "--tp-size=8"
+      - "--dp-size=8"
+      - "--ep-size=8"
+      - "--enable-dp-attention"
+      - "--disable-overlap-schedule"
+      - "--enable-dp-lm-head"
+      - "--max-running-requests=128"
+      - "--cuda-graph-max-bs=16"
+      - "--deepep-mode=low_latency"
+      - "--kv-cache-dtype=fp8_e4m3"
+    exact_command_file: "baseline/launch-command.md"
+
+workload:
+  mode: "decode"
+  dataset_or_generator: "sglang.benchmark.one_batch_server random-ids with explicit DP routing and fake prefill"
+  dataset_digest: "input_ids_sha256:d0ba18fad5ed590af35c505c6e4e5cc498a88811f725bddf9bf4c8a7b8049000"
+  request_count: 128
+  concurrency: 128
+  input_tokens_per_request: 100000
+  new_tokens_per_request: 1000
+  cached_tokens_per_request: 0
+  context_residency_note: "100K KV per request is preallocated through fake prefill; this is not a radix-cache hit"
+  batch_semantics: "global Req128, explicit route [16,16,16,16,16,16,16,16], exact local M16 on every measured rank"
+  decode_token_numerator: 127872
+  seed: 4199
+  sampling:
+    temperature: 0
+    top_p: "framework greedy default"
+    top_k: "framework greedy default"
+
+correctness_contract:
+  configuration_status: "historical_user_approved_contract"
+  oracle: "Native exact-M16 output-token vectors for the same fixed random-id inputs"
+  inputs_or_dataset: "input_ids_sha256:d0ba18fad5ed590af35c505c6e4e5cc498a88811f725bddf9bf4c8a7b8049000"
+  outputs_to_compare:
+    - "128 completed request token vectors"
+    - "exactly 1000 token IDs per request"
+    - "all token positions exactly equal to Native"
+    - "DP route [16]x8 and local M16"
+    - "CUDA Graph true, queue zero, retraction zero, fallback zero"
+  repetition_policy: "run each compared version three times and compare all 3x3=9 cross-run pairs; frozen historical N5 evidence used 25 cross-pairs"
+  thresholds:
+    completed_requests: 128
+    token_vector_length: 1000
+    exact_token_match_rate: 1.0
+    graph_fallback_count: 0
+    queued_request_count: 0
+    retraction_count: 0
+  stateful_side_effect_checks:
+    - "127872 measured decode-token numerator"
+    - "every rank logs exact local M16 Graph replay"
+    - "no NaN, timeout, crash, request loss, queueing, retraction, or eager fallback"
+  invalid_run_policy: "fail closed and exclude the run; never relabel a different batch, queue, eager path, or fallback as M16"
+
+performance_contract:
+  configuration_status: "historical_user_approved_contract"
+  primary_metric: "decode throughput in tokens per second"
+  direction: "increase"
+  timing_numerator: "128 * (1000 - 1) = 127872 decode tokens"
+  timing_start: "earliest server first-token timestamp across the 128 requests"
+  timing_end: "latest finished timestamp across the 128 requests"
+  warmup_policy: "untimed Req128 output_len=2 warmup so the second token replays the decode CUDA Graph"
+  repetition_policy: "three independent cold-start server runs per version for new work; frozen historical endpoint tables retain their original five runs"
+  comparison_order_or_pairing: "matched deployment and inputs; keep all raw samples and cross-compare output vectors"
+  statistics:
+    - "median tokens/s is primary"
+    - "mean and coefficient of variation are retained"
+    - "raw samples are retained"
+  invalid_run_policy: "same fail-closed serving checks as correctness; profiled throughput is not an endpoint substitute"
+  promotion_rule: "candidate-specific and recorded in its report; no universal Ariadne threshold"
+  machine_health_checks:
+    - "no unrelated GPU compute process before launch"
+    - "port and NCCL base are free"
+    - "effective Graph buckets and all runtime flags match the manifest"
+
+profiling_contract:
+  configuration_status: "historical_project_contract"
+  trigger: "collect matched NSys when an endpoint or boundary change needs causal explanation; collect NCU for a selected kernel hypothesis"
+  tools:
+    - "NSys Graph trace with node:host-only and 100 steady replay steps"
+    - "NCU set full for isolated control and candidate kernels when needed"
+  capture_scope: "first 100 complete Graph replays per GPU; exclude profiler boundary partial replays"
+  evidence_to_retain:
+    - "nsys-rep, SQLite export, stats, raw server log, validator output, analysis, and SHA256 manifest"
+    - "ncu-rep, raw metric export, exact kernel command, source hash, and decision"
+
+artifacts:
+  optimization_workspace: "/mnt/b300-shared/home/gjy/sglang_huge"
+  large_profiler_store: "/mnt/b300-shared/home/gjy/sglang_huge/.runtime"
+  local_report_export: "D:/work/temp_nsys_reports/glm52_native_req128_m16_graph16_deepep_ll_20260817"
+  hash_algorithm: "sha256"
+  retain_rejected_versions: true
+  publication:
+    repository: "https://github.com/YusanXY/Ariadne"
+    branch_policy: "the checked-in profile is configuration only; publish new project evidence only with explicit user authorization"
+    upload_authorized: false
+  credentials_policy: "Do not write credentials, private keys, proxy secrets, or bearer tokens into artifacts."

@@ -1,0 +1,32 @@
+schema_version: "1.0"
+record_kind: "version"
+project_id: "glm52-decode-m16"
+version_id: "glm52-m16-native"
+created_at: "2026-08-17T00:00:00Z"
+
+# This is the historical native implementation identity. Reconfirm the source
+# tree and build before using it as the baseline for a new experiment.
+implementation:
+  repository: "not_recorded_in_frozen_source_reports"
+  worktree: "/mnt/b300-shared/home/gjy/sglang_huge/.runtime/glm52_decode_worktree"
+  branch_or_tag: "develop_glm52_decode_throughput_yusan"
+  commit: "1cec0b2df79ddde81160be5d78a4ac6936f2257d"
+  dirty: true
+  patch_artifacts: []
+  build_identity: "8xB300 SM103; driver610.43.02; nvcc13.3.73; Python3.12.13; torch2.11.0+cu130"
+
+runtime_contract:
+  baseline_config: "baseline/baseline-config.yaml"
+  workload_fingerprint: "sha256:d0ba18fad5ed590af35c505c6e4e5cc498a88811f725bddf9bf4c8a7b8049000"
+  launch_command: "baseline/commands/run-native-n3.sh"
+  backend_identity_evidence: "baseline/backend-identity.md"
+  fallback_policy: "exact local M16 Graph replay; queue, retraction, eager, padding, or fallback invalidates the run"
+
+compiler_realization:
+  target_ir_id: "NOT_APPLICABLE"
+  realized_ir_id: "NOT_APPLICABLE"
+  realized_backend_obligation_ids: []
+
+extensions:
+  migration_status: "historical_identity_only"
+  source_profile: "legacy glm52 branch example"

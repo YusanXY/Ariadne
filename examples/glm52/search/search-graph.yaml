@@ -1,0 +1,19 @@
+schema_version: "2.0"
+record_kind: "search_graph"
+project_id: "glm52-decode-m16"
+updated_at: "2026-08-20T00:00:00Z"
+
+baseline:
+  config: "baseline/baseline-config.yaml"
+  version_manifest: "versions/glm52-m16-native/version-manifest.yaml"
+  notes: "The migrated native identity and every remote path must be revalidated before new work. Historical measurements remain in source reports and are not current project evidence."
+
+stages:
+  - id: "boundary-and-control-localization"
+    description: "Expand boundaries, localize control state, and restructure communication."
+  - id: "fused-operator-internal-tuning"
+    description: "Measure and tune internal fused-kernel or communication geometry."
+
+# Add ownership-separated candidate records when a new optimization round
+# starts. Do not copy embedded measurements from the legacy graph.
+rounds: []

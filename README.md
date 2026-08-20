@@ -1,6 +1,8 @@
-# Ariadne
+# GLM-5.2 Agentic Optimization
 
-Ariadne is a lightweight, evidence-driven Codex Skill for end-to-end GPU inference optimization. It is designed for SGLang and similar serving stacks, from framework integration and GPU-side control localization to fused-kernel MFU/SOL tuning.
+This is the GLM-5.2 project profile of Ariadne, specialized for the migrated
+8xB300 SGLang 0.5.12 Req128/local-M16 decode workload. It retains Ariadne's
+evidence-driven C3 IR, Recipe/Primitive, backend lowering, and tuning protocols.
 
 ## What Ariadne provides
 
@@ -81,13 +83,18 @@ contracts.
 
 ## Install
 
-Place this repository in the Codex skills directory as a folder named `ariadne`. For example:
+Check out the `glm52_agentic` branch in the Codex skills directory as a folder
+named `glm52-agentic`. For example:
 
 ```bash
-git clone https://github.com/YusanXY/Ariadne.git "${CODEX_HOME:-$HOME/.codex}/skills/ariadne"
+git clone --branch glm52_agentic https://github.com/YusanXY/Ariadne.git "${CODEX_HOME:-$HOME/.codex}/skills/glm52-agentic"
 ```
 
-Invoke the Skill as `$ariadne`.
+Invoke the Skill as `$glm52-agentic`.
+
+The migrated configuration seed is in [`examples/glm52/`](examples/glm52/).
+Copy it to a project workspace and revalidate every machine-local path,
+revision, build, topology, and workload fact before measuring.
 
 ## Start a project record
 

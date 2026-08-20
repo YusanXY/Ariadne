@@ -1,4 +1,4 @@
 interface:
-  display_name: "Ariadne"
-  short_description: "Rapid evidence-driven GPU inference optimization"
-  default_prompt: "Use $ariadne to structure and run an end-to-end inference optimization search."
+  display_name: "GLM-5.2 Agentic Optimization"
+  short_description: "Evolve GLM-5.2 inference on B300"
+  default_prompt: "Use $glm52-agentic to resume the GLM-5.2 Req128/local-M16 optimization from its migrated project profile."

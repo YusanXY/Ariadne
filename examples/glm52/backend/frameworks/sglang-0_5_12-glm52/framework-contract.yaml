@@ -1,0 +1,82 @@
+schema_version: "0.1"
+record_kind: "backend_framework_contract"
+project_id: "glm52-decode-m16"
+framework_contract_id: "sglang-0_5_12-glm52"
+created_at: "2026-08-20T00:00:00Z"
+
+framework:
+  name: "SGLang"
+  version: "0.5.12"
+  repository: "not_recorded_in_frozen_source_reports"
+  revision: "1cec0b2df79ddde81160be5d78a4ac6936f2257d"
+
+adapter:
+  adapter_id: "glm52-decode-runtime"
+  abi_version: "0.1.0"
+  selection_path: "environment-gated GLM52 feature flags in scripts/glm52_decode"
+  entrypoint: "python -m sglang.launch_server"
+  fallback_policy: "fail_closed"
+
+runtime_plugin_abi:
+  methods:
+    - "supports(context, ir_slice) -> support_or_reason"
+    - "create(static_resources, lowering_plan) -> handle"
+    - "enqueue(handle, tensor_views, metadata, stream) -> outputs_and_tokens"
+    - "destroy(handle)"
+  kernel_parameter_abi:
+    representation: "flat_pointers_shapes_strides_and_pod"
+    forbidden_framework_types:
+      - "ForwardBatch"
+      - "unbounded Python framework globals"
+
+external_symbols: []
+
+boundaries:
+  - boundary_id: "glm52-decode-step"
+    scope: "GLM-5.2 decode MoE, attention, and communication path"
+    source_anchors:
+      - "sglang.launch_server to the GLM-5.2 model runner and MoE dispatcher"
+    input_contracts:
+      - "Req128 with explicit DP route [16]x8"
+    output_contracts:
+      - "exact local M16 CUDA Graph replay on every rank"
+    dependency_contracts:
+      - "no queue, retraction, eager execution, padding, or silent fallback"
+
+lifecycle:
+  create:
+    - "bind weights, caches, communicators, and replay-stable resources before measurement"
+  enqueue:
+    - "preserve the split asynchronous dispatch/combine behavior required by the selected path"
+  graph_capture_and_replay:
+    - "capture sizes [1,2,4,8,12,16] and require measured local M16 replay"
+  destroy:
+    - "release adapter-owned workspaces, events, and handles"
+
+mode_matrix:
+  - mode: "standalone_decode_req128_local_m16_graph"
+    support: "unknown"
+    constraints:
+      - "historically supported; revalidate before opening a Lowering Task"
+      - "8 ranks, TP8, DP8, EP8, DeepEP low_latency"
+  - mode: "fallback_or_non_m16_path"
+    support: "unsupported"
+    constraints:
+      - "fail closed instead of changing the measured contract"
+
+ownership:
+  framework_owns:
+    - "model weights, serving request lifecycle, and framework tensor views"
+  adapter_owns:
+    - "flat ABI conversion and backend selection"
+  backend_owns:
+    - "bounded workspaces, device implementations, stream/event use, and explicit support checks"
+
+compatibility_checks:
+  - "reconfirm the SGLang repository and exact revision before opening a Lowering Task"
+  - "reconfirm CUDA Graph, overlap, empty-rank, and multi-rank behavior"
+  - "verify the active backend identity and fail-closed behavior from logs"
+
+extensions:
+  profile_status: "historical_contract_recheck_required"
+  dirty_candidate_tree_note: "The old static candidate used uncommitted patches and is not represented by this native framework revision."

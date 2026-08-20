@@ -1,11 +1,31 @@
 ---
-name: ariadne
-description: Ariadne guides lightweight, evidence-driven end-to-end GPU inference optimization for SGLang or similar serving stacks. Use when Codex needs to reconstruct or transform a multi-rank Host/GPU runtime graph, evolve strict Primitive Passes and Agentic Recipes, adapt framework backends from target IR, document a serving baseline, expand fused or communication boundaries, tune fused operators by MFU/SOL, validate under a user-defined protocol, or retain useful NSys/NCU evidence with clear fact ownership.
+name: glm52-agentic
+description: Optimize GLM-5.2 end-to-end inference on 8x B300 with SGLang 0.5.12 using Ariadne's evidence, C3 IR, Recipe/Primitive, backend lowering, and tuning protocols. Use for the migrated Req128/local-M16 GLM-5.2 project profile; use the general Ariadne Skill for other models or platforms.
 ---
 
-# Ariadne
+# GLM-5.2 Agentic Optimization
 
-Optimize the user-defined serving workload. Keep the workflow lightweight: provide structure and reusable heuristics without turning them into a fixed search policy.
+Optimize the user-defined GLM-5.2 serving workload. Keep the workflow lightweight: provide structure and reusable heuristics without turning them into a fixed search policy.
+
+## Migrated project profile
+
+Use `examples/glm52/` as the configuration seed for the historical GLM-5.2
+FP8 standalone decode workload on 8x B300. Read its README and baseline before
+starting work. The remote paths, source revision, build, topology, and machine
+state are historical facts that must be revalidated on the target system.
+
+Do not edit the seed as live project state. Copy it to the optimization
+workspace selected by the user, preserve the baseline as a callable reference,
+and create new ownership-separated Candidate, Version, Experiment, Decision,
+IR, Recipe/Primitive, backend, and Experience records there. Historical
+measurements in `references/source-reports/` are retrieval evidence, not new
+measurements and not permission to reuse an old acceptance decision.
+
+The migrated workload assumes Req128, explicit DP route `[16]x8`, exact local
+M16 CUDA Graph replay, and fail-closed handling of queueing, retraction, eager
+execution, padding, or backend fallback. Treat each assumption as part of the
+user-approved contract; revise the copied baseline when the actual workload
+differs instead of silently adapting the measurement.
 
 ## Core workflow
 
